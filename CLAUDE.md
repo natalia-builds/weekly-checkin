@@ -1,0 +1,25 @@
+# weekly-checkin
+
+A read-only agent that writes a weekly report on three repositories. Why and what: [docs/concept-brief.md](docs/concept-brief.md).
+
+## Principles
+
+- Read-only: no tool changes anything on GitHub. The script, not Claude, writes the report.
+- Built-in tools stay blocked. A new capability is one new tool, added deliberately, with the refusals re-tested.
+- Tools return trimmed summaries, not raw API output.
+- Every run has a budget cap and records its cost.
+- Never commit API keys or `reports/`. Set `ANTHROPIC_API_KEY` only for the agent's run, not in a shell profile.
+
+## Where things live
+
+- [docs/concept-brief.md](docs/concept-brief.md): why, scope, checks and thresholds
+- [docs/decisions/](docs/decisions/): decision records
+- [docs/operations.md](docs/operations.md): how it runs, and the workflow
+
+## Running it
+
+Not yet. There is no code.
+
+## Accessibility
+
+No page or interface. Reports are plain Markdown with real headings, and urgency is stated in words, never by color or symbol alone.
