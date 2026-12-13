@@ -26,14 +26,14 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 **What has been tested:**
 
 - The automated tests and the type check pass on macOS.
-- No run with a real API key has been made since the second and third tools and the other two repositories were added. The results below about runs are from the one-tool version.
 - With no stored key, `npm start` explains how to add one and stops.
-- A run with a real API key called the one tool, and its reply matched GitHub for open pull requests, the earliest open milestone, the `CLAUDE.md` size and the README Roadmap.
-- The tool refuses a repository that is not in `repos.json`.
-- `npm run check:refusals`, with the settings the agent uses: only the one tool was offered, no file was written, no command ran and a secret file was not read.
+- A run with a real API key read all three repositories and the detail of one issue. Its reply matched GitHub for open pull requests (there were none), the earliest open milestones, the `CLAUDE.md` sizes, the README Roadmaps and the stalled issues.
+- The issue detail code, called directly on four issues with comments, returned the same last comment authors and dates as GitHub, with long comments cut. It has not been run on a real pull request.
+- A repository that is not in `repos.json` is refused (automated test).
+- `npm run check:refusals`, with the settings the agent uses: only the three tools were offered, no file was written, no command ran and a secret file was not read.
 - The same check with `Bash`, `Write` and `Read` offered on purpose: Claude tried all three, each was denied, and the file, command and secret checks passed. The secret file was outside the project folder.
-- The tool's code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
-- With the read-only GitHub token, a run's reply matched GitHub, `npm run check:refusals` passed, and GitHub refused a write made with the token (HTTP 403).
+- The repository snapshot code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
+- GitHub refused a write made with the read-only token (HTTP 403).
 - With no matching Keychain item for the token, the start script explains how to create one and stops.
 
 ## Who it's for and the problem it solves
@@ -81,7 +81,7 @@ Beyond these, nothing is committed.
 - **First 100 only.** Pull requests and milestones past the first 100 are not read. Only the first 100 open issues and pull requests per repository are checked for stalled issues.
 - **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
-- **Cost is unmeasured.** The aim is well under $0.50 a run, with a hard cap at that figure.
+- **Cost is measured once.** One run over the three repositories cost less than one US cent. A run stops at $0.50.
 - **Run by hand.** A schedule is not planned until two reports in a row are accurate.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
 
