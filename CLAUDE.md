@@ -18,7 +18,9 @@ A read-only agent that writes a weekly report on three repositories. Why and wha
 
 ## Running it
 
-Not yet. There is no code.
+- `npm test`: tests, no API calls
+- `npm run build`: type check only
+- `npm start`: one billed run, with the key read from the macOS Keychain by `scripts/start.sh`
 
 ## Accessibility
 
