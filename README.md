@@ -21,13 +21,14 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads three repositories through three read-only tools and prints a short summary, and its permission settings have a test. No report is saved yet.
+**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. No run with a real API key has been made since saving was added.
 
 **What has been tested:**
 
 - The automated tests and the type check pass on macOS.
 - With no stored key, `npm start` explains how to add one and stops.
-- A run with a real API key read all three repositories and the detail of one issue. Its reply matched GitHub for open pull requests (there were none), the earliest open milestones, the `CLAUDE.md` sizes, the README Roadmaps and the stalled issues.
+- Report saving, with a stand-in for the Agent SDK and so no API call: a successful run saved a report, a second one the same day saved `-2.md`, a run that hit the budget cap or had a rejected key saved nothing, and when the folder could not be created the reply was printed and the run failed. No report written by Claude has been checked.
+- A run with a real API key, made before reports were added, read all three repositories and the detail of one issue. Its reply matched GitHub for open pull requests (there were none), the earliest open milestones, the `CLAUDE.md` sizes, the README Roadmaps and the stalled issues.
 - The issue detail code, called directly on four issues with comments, returned the same last comment authors and dates as GitHub, with long comments cut. Called directly on a closed pull request, it reported the kind as a pull request. A full run has not read a pull request's detail.
 - A repository that is not in `repos.json` is refused (automated test).
 - `npm run check:refusals`, with the settings the agent uses: only the three tools were offered, no file was written, no command ran and a secret file was not read.
@@ -42,7 +43,7 @@ For someone who works on a few side projects at weekends. Pull requests go stale
 
 ## What it does today
 
-`npm start` asks Claude Haiku 5.5 to summarize the three repositories in `repos.json`, then to give the detail of the one issue that has gone longest without an update. Claude has three tools:
+`npm start` asks Claude Haiku 5.5 to write a report on the three repositories in `repos.json`, with the detail of the one issue that has gone longest without an update. Claude has three tools:
 
 - `get_repo_snapshot` reads open pull requests with their age in days, the earliest open milestone with its open and closed issue counts, the size of `CLAUDE.md` in bytes, and whether the README has a Roadmap heading.
 - `get_stalled_issues` lists open issues with no activity in the last 21 days.
@@ -52,10 +53,20 @@ The run prints:
 
 - where the credential came from, the model and the tool list
 - each tool call
-- Claude's summary, or the error
+- Claude's reply, or the error
 - token counts for each model and the cost of the run in US dollars
+- where the report was saved
 
-The run stops unless it is using an API key, and has a spending cap of $0.50. No report is written yet.
+A successful run saves the report as `reports/YYYY-MM-DD.md`, named after the local date. A later run on the same day saves `YYYY-MM-DD-2.md`, then `-3`, and so on. A run that fails or reaches the spending cap saves no file. The report has:
+
+- a title with the date
+- one section for each repository, the one needing most attention first, starting with `Needs attention`, `Worth a look` or `Nothing to flag`
+- the detail of the longest-stalled issue
+- a `## Run` section with the run time, the token counts and the cost
+
+The script adds the title and the `## Run` section. Claude writes the rest, and nothing checks that the reply has the sections asked for.
+
+The run stops unless it is using an API key, and has a spending cap of $0.50.
 
 ## Design decisions and tradeoffs
 
@@ -69,19 +80,19 @@ The run stops unless it is using an API key, and has a spending cap of $0.50. No
 Live progress for each stage is on the [milestones page](https://github.com/natalia-builds/weekly-checkin/milestones).
 
 1. **Done: a locked-down agent reading one repository** (finished December 2026, [milestone 1](https://github.com/natalia-builds/weekly-checkin/milestone/1?closed=1)). [A first agent run](https://github.com/natalia-builds/weekly-checkin/issues/1), [one tool for one repository](https://github.com/natalia-builds/weekly-checkin/issues/2) and [tested permissions](https://github.com/natalia-builds/weekly-checkin/issues/3).
-2. **Weekly report for all three repositories.** [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), then [the saved report and cost log](https://github.com/natalia-builds/weekly-checkin/issues/5).
+2. **Weekly report for all three repositories.** [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
 3. **Reports checked against GitHub.** [Compare two weeks of reports](https://github.com/natalia-builds/weekly-checkin/issues/6), then [choose the model](https://github.com/natalia-builds/weekly-checkin/issues/7).
 
 Beyond these, nothing is committed.
 
 ## Limitations and known gaps
 
-- **No report yet.** The summary is printed in the terminal and not saved.
+- **Reports are unchecked.** No saved report has been compared with GitHub.
 - **Public repositories only.** The GitHub token cannot read a private one ([record](docs/decisions/github-access.md)).
 - **First 100 only.** Pull requests and milestones past the first 100 are not read. Only the first 100 open issues and pull requests per repository are checked for stalled issues.
 - **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
-- **Cost is measured once.** One run over the three repositories cost less than one US cent. A run stops at $0.50.
+- **The cost of a report run is not measured.** One run over the three repositories, made before reports were added, cost less than one US cent. A run stops at $0.50.
 - **Run by hand.** A schedule is not planned until two reports in a row are accurate.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
 
@@ -123,7 +134,7 @@ It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or 
 
 ### Your data and backups
 
-Nothing is saved yet: the output is printed in the terminal. The key and the token stay in the Keychain. Reports will be saved in `reports/`, which Git ignores.
+Reports are saved in `reports/`, which Git ignores. A report is never overwritten, and the project makes no backup of them. The key and the token stay in the Keychain.
 
 ---
 
@@ -145,6 +156,7 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 
 - `src/`: the agent code
 - `test/`: the tests
+- `reports/`: the saved reports, created by the first run and ignored by Git
 - `scripts/start.sh`: reads the key and the token, and starts the run
 - `repos.json`: the repositories the agent may read
 - `docs/`: the concept brief, decision records and operations notes

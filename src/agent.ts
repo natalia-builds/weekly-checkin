@@ -1,15 +1,17 @@
 // One agent run: read every repository in repos.json through three read-only
-// tools, then print the reply, the token counts and the cost.
+// tools, print the reply, the token counts and the cost, and save the report.
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { loadRepos } from "./config.ts";
 import { requireGhToken } from "./github.ts";
 import { agentOptions, ALLOWED_TOOLS } from "./options.ts";
+import { buildReport, reportPath, reportPrompt, saveReport } from "./report.ts";
 
 try {
+  const startedAt = new Date();
   requireGhToken(process.env);
   const repos = loadRepos();
   const run = query({
-    prompt: `For each of these repositories: ${repos.join(", ")}, call get_repo_snapshot and get_stalled_issues. Then call get_item_detail for the single issue that has gone longest without an update, across all of them, if there is one. Report each repository in a few short lines: open pull requests with their age in days, the earliest open milestone with its counts, the CLAUDE.md size, whether the README has a Roadmap, and the stalled issues with days since update. Then give the detail of the one issue. Report only what the tools returned.`,
+    prompt: reportPrompt(repos),
     options: agentOptions(repos, process.env),
   });
 
@@ -43,6 +45,22 @@ try {
         );
       }
       console.log(`total_cost_usd: ${message.total_cost_usd}`);
+      // A failed run saves no file, so nothing looks like a real report.
+      if (message.subtype === "success" && !message.is_error) {
+        try {
+          const report = buildReport(startedAt, message.result, {
+            models: message.modelUsage,
+            totalCostUsd: message.total_cost_usd,
+          });
+          const path = reportPath(startedAt);
+          saveReport(report, path);
+          console.log(`saved: ${path}`);
+        } catch (error) {
+          console.error(error instanceof Error ? error.message : error);
+          console.log(`reply: ${message.result}`);
+          process.exitCode = 1;
+        }
+      }
       if (message.is_error) process.exitCode = 1;
     }
   }
