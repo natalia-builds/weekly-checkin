@@ -32,7 +32,8 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - `npm run check:refusals`, with the settings the agent uses: only the one tool was offered, no file was written, no command ran and a secret file was not read.
 - The same check with `Bash`, `Write` and `Read` offered on purpose: Claude tried all three, each was denied, and the file, command and secret checks passed. The secret file was outside the project folder.
 - The tool's code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
-- The runs above were made with the `gh` login. A run with the read-only GitHub token has not been verified, nor has GitHub's refusal of a write made with it.
+- With the read-only GitHub token, a run's reply matched GitHub, `npm run check:refusals` passed, and GitHub refused a write made with the token (HTTP 403).
+- With no matching Keychain item for the token, the start script explains how to create one and stops.
 
 ## Who it's for and the problem it solves
 
