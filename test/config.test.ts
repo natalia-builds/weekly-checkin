@@ -35,7 +35,7 @@ test("a non-array throws", () => {
 });
 
 test("an entry that is not owner/name throws", () => {
-  for (const entry of ['"a/b; rm -rf"', '"name-only"', '"a/b/c"', "7"]) {
+  for (const entry of ['"a/b; rm -rf"', '"name-only"', '"a/b/c"', "7", '"../.."', '"owner/.."', '"./name"']) {
     assert.throws(() => loadRepos(file(`[${entry}]`)), /not "owner\/name"/);
   }
 });

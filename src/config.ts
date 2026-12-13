@@ -19,7 +19,9 @@ export function loadRepos(path = "repos.json"): string[] {
   if (!Array.isArray(list)) throw new Error(`${path} must be an array of "owner/name" strings.`);
   if (list.length === 0) throw new Error(`${path} lists no repositories.`);
   for (const entry of list) {
-    if (typeof entry !== "string" || !REPO_NAME.test(entry)) {
+    // "." and ".." fit the pattern but would change the API path.
+    const dotsOnly = typeof entry === "string" && entry.split("/").some((part) => /^\.+$/.test(part));
+    if (typeof entry !== "string" || !REPO_NAME.test(entry) || dotsOnly) {
       throw new Error(`${path} has an entry that is not "owner/name": ${JSON.stringify(entry)}`);
     }
   }

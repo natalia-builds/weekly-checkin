@@ -29,7 +29,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - With no stored key, `npm start` explains how to add one and stops.
 - A run with a real API key called the one tool, and its reply matched GitHub for open pull requests, the earliest open milestone, the `CLAUDE.md` size and the README Roadmap.
 - The tool refuses a repository that is not in `repos.json`.
-- A repository with open pull requests has only been covered by the automated tests.
+- The tool's code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
 
 ## Who it's for and the problem it solves
 
