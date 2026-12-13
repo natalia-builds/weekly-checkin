@@ -27,6 +27,12 @@ npm start
 
 `npm start` reads the API key from the Keychain and sets `ANTHROPIC_API_KEY` for that run only. The run is billed, stops unless it is using that key, and is capped at $0.50. It reads GitHub with the existing `gh` login (`gh auth login`), using GET requests only. `npm test` and `npm run build` make no API calls.
 
+```bash
+npm run check:refusals
+```
+
+This makes two billed runs that ask Claude to write a file, run a command and read a secret file, once with the agent's own settings and once with three built-in tools offered on purpose. Any failed check exits with an error. Run it after any change to tools or permissions.
+
 ## Publishing
 
 Nothing is published. Changes reach `main` through pull requests. A ruleset on `main` requires a pull request and blocks force pushes and deletion, with no bypass. No status checks are required yet.

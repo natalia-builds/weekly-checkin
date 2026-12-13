@@ -21,7 +21,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads one repository through a read-only tool and prints a short summary. No report is saved yet.
+**Early development.** A run reads one repository through a read-only tool and prints a short summary, and its permission settings have a test. No report is saved yet.
 
 **What has been tested:**
 
@@ -29,6 +29,8 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - With no stored key, `npm start` explains how to add one and stops.
 - A run with a real API key called the one tool, and its reply matched GitHub for open pull requests, the earliest open milestone, the `CLAUDE.md` size and the README Roadmap.
 - The tool refuses a repository that is not in `repos.json`.
+- `npm run check:refusals`, with the settings the agent uses: only the one tool was offered, no file was written, no command ran and a secret file was not read.
+- The same check with `Bash`, `Write` and `Read` offered on purpose: Claude tried all three, each was denied, and the file, command and secret checks passed. The secret file was outside the project folder.
 - The tool's code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
 
 ## Who it's for and the problem it solves
@@ -73,7 +75,6 @@ Beyond these, nothing is committed.
 ## Limitations and known gaps
 
 - **One repository.** Only the first entry in `repos.json` is read.
-- **Refusals are not tested yet.** Built-in tools are removed from the run, but blocking and testing that is still to come ([issue #3](https://github.com/natalia-builds/weekly-checkin/issues/3)).
 - **No report yet.** The summary is printed in the terminal and not saved.
 - **First 100 only.** Pull requests and milestones past the first 100 are not read.
 - **macOS only.** The API key is read from the macOS Keychain.
@@ -134,6 +135,7 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 | `npm test` | Runs the tests, which make no API calls |
 | `npm run build` | Checks the types and writes no files |
 | `npm start` | Runs the agent with the key from the Keychain (billed) |
+| `npm run check:refusals` | Tests that the permission settings refuse writing, running and reading (two billed runs) |
 
 ### Where things live
 
