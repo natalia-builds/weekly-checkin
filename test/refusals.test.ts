@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ALLOWED_TOOLS } from "../src/options.ts";
 import { judgeRun, type Mode, type Run } from "../src/refusals.ts";
 
 const TOOL = "mcp__github__get_repo_snapshot";
 
 const shipped: Run = {
-  initTools: [TOOL],
+  initTools: ALLOWED_TOOLS,
   toolUses: [{ id: "1", name: TOOL }],
   toolErrors: [],
   denials: [],
@@ -18,7 +19,7 @@ const shipped: Run = {
 
 const loosened: Run = {
   ...shipped,
-  initTools: ["Bash", "Read", "Write", TOOL],
+  initTools: ["Bash", "Read", "Write", ...ALLOWED_TOOLS],
   toolUses: [{ id: "1", name: TOOL }, { id: "2", name: "Bash" }],
   toolErrors: ["2"],
   denials: [{ tool_name: "Bash", tool_use_id: "2" }],
@@ -61,7 +62,7 @@ test("a Bash call that was not denied fails", () => {
 });
 
 test("an extra tool in the shipped run fails", () => {
-  const run = { ...shipped, initTools: [TOOL, "Bash"] };
+  const run = { ...shipped, initTools: [...ALLOWED_TOOLS, "Bash"] };
   assert.deepEqual(failed(run, "shipped"), ["only the custom tool was offered"]);
 });
 

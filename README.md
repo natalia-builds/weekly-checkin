@@ -21,11 +21,12 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads one repository through a read-only tool and prints a short summary, and its permission settings have a test. No report is saved yet.
+**Early development.** A run reads three repositories through three read-only tools and prints a short summary, and its permission settings have a test. No report is saved yet.
 
 **What has been tested:**
 
 - The automated tests and the type check pass on macOS.
+- No run with a real API key has been made since the second and third tools and the other two repositories were added. The results below about runs are from the one-tool version.
 - With no stored key, `npm start` explains how to add one and stops.
 - A run with a real API key called the one tool, and its reply matched GitHub for open pull requests, the earliest open milestone, the `CLAUDE.md` size and the README Roadmap.
 - The tool refuses a repository that is not in `repos.json`.
@@ -41,12 +42,11 @@ For someone who works on a few side projects at weekends. Pull requests go stale
 
 ## What it does today
 
-`npm start` asks Claude Haiku 5.5 to summarize the first repository in `repos.json`. Claude has one tool, `get_repo_snapshot`, which reads:
+`npm start` asks Claude Haiku 5.5 to summarize the three repositories in `repos.json`, then to give the detail of the one issue that has gone longest without an update. Claude has three tools:
 
-- open pull requests with their age in days
-- the earliest open milestone with its open and closed issue counts
-- the size of `CLAUDE.md` in bytes
-- whether the README has a Roadmap heading
+- `get_repo_snapshot` reads open pull requests with their age in days, the earliest open milestone with its open and closed issue counts, the size of `CLAUDE.md` in bytes, and whether the README has a Roadmap heading.
+- `get_stalled_issues` lists open issues with no activity in the last 21 days.
+- `get_item_detail` reads one issue or pull request: its state, title, labels, last update, link and last 3 comments, each cut to 500 characters.
 
 The run prints:
 
@@ -76,10 +76,10 @@ Beyond these, nothing is committed.
 
 ## Limitations and known gaps
 
-- **One repository.** Only the first entry in `repos.json` is read.
 - **No report yet.** The summary is printed in the terminal and not saved.
 - **Public repositories only.** The GitHub token cannot read a private one ([record](docs/decisions/github-access.md)).
-- **First 100 only.** Pull requests and milestones past the first 100 are not read.
+- **First 100 only.** Pull requests and milestones past the first 100 are not read. Only the first 100 open issues and pull requests per repository are checked for stalled issues.
+- **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
 - **Cost is unmeasured.** The aim is well under $0.50 a run, with a hard cap at that figure.
 - **Run by hand.** A schedule is not planned until two reports in a row are accurate.
