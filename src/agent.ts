@@ -2,26 +2,13 @@
 // reply, the token counts and the cost.
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { loadRepos } from "./config.ts";
-import { agentEnv } from "./env.ts";
-import { makeGithubServer } from "./tools.ts";
-
-const SNAPSHOT_TOOL = "mcp__github__get_repo_snapshot";
+import { agentOptions, ALLOWED_TOOLS } from "./options.ts";
 
 try {
   const repos = loadRepos();
   const run = query({
     prompt: `Call get_repo_snapshot for ${repos[0]}. Then report, in a few short lines, the open pull requests with their age in days, the earliest open milestone with its open and closed issue counts, the CLAUDE.md size in bytes, and whether the README has a Roadmap. Report only what the tool returned.`,
-    options: {
-      model: "claude-haiku-5-5",
-      tools: [], // no built-in tools
-      mcpServers: { github: makeGithubServer(repos) },
-      allowedTools: [SNAPSHOT_TOOL],
-      settingSources: [], // no user or project settings, and no CLAUDE.md
-      persistSession: false,
-      maxBudgetUsd: 0.5,
-      maxTurns: 15,
-      env: agentEnv(process.env),
-    },
+    options: agentOptions(repos, process.env),
   });
 
   for await (const message of run) {
@@ -32,8 +19,8 @@ try {
       if (message.apiKeySource !== "ANTHROPIC_API_KEY") {
         throw new Error("The run is not using ANTHROPIC_API_KEY. Stopped.");
       }
-      if (!message.tools.includes(SNAPSHOT_TOOL)) {
-        throw new Error("The custom tool is not available. Stopped.");
+      if (JSON.stringify([...message.tools].sort()) !== JSON.stringify([...ALLOWED_TOOLS].sort())) {
+        throw new Error(`Unexpected tools: ${message.tools.join(", ")}. Stopped.`);
       }
     } else if (message.type === "assistant") {
       for (const block of message.message.content) {
