@@ -40,6 +40,7 @@ Across several side projects, stale pull requests drift from `main`, work stops 
 ## Decisions
 
 - **Agent design:** one Agent SDK session with three custom read-only tools; the script writes the report. ([record](decisions/agent-design.md))
+- **GitHub access:** a fine-grained token with read-only access to public repositories, instead of the `gh` login. ([record](decisions/github-access.md))
 
 ## Open questions
 
