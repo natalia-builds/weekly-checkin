@@ -1,0 +1,21 @@
+# Weekly reports quote issue and pull request details, so they stay on the computer that made them
+reports/
+
+# Secrets: the API key is never kept in this folder
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Logs and backups
+*.log
+data/
+backup*.json
+
+# Editor and system files
+.claude/
+.DS_Store
