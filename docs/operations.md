@@ -36,7 +36,7 @@ This makes two billed runs that ask Claude to write a file, run a command and re
 
 ## Publishing
 
-Nothing is published. Changes reach `main` through pull requests. A ruleset on `main` requires a pull request and blocks force pushes and deletion, with no bypass. No status checks are required yet.
+Nothing is published. Changes reach `main` through pull requests. A ruleset on `main` requires a pull request and blocks force pushes and deletion, with no bypass. The CI checks `Test (macos-latest, Node 24)` and `Test (macos-latest, Node 26)` must pass before a pull request can merge.
 
 ## Scheduled jobs
 
