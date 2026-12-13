@@ -26,6 +26,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 **What has been tested:**
 
 - The automated tests and the type check pass on macOS.
+- CI runs the tests and the type check on macOS with Node 24 and 26 for every pull request, and both checks are required before merging.
 - With no stored key, `npm start` explains how to add one and stops.
 - Report saving, with a stand-in for the Agent SDK and so no API call: a successful run saved a report, a second one the same day saved `-2.md`, a run that hit the budget cap or had a rejected key saved nothing, and when the folder could not be created the reply was printed and the run failed.
 - Two runs with a real API key on the same day saved `YYYY-MM-DD.md` and `YYYY-MM-DD-2.md`. Each had the title, one section per repository starting with its urgency in words, the longest-stalled issue and the `## Run` section, and the second run left the first report unchanged. The open pull requests, earliest open milestones, `CLAUDE.md` sizes and stalled issues in the first report matched GitHub.
@@ -82,7 +83,7 @@ The run stops unless it is using an API key, and has a spending cap of $0.50.
 Live progress for each stage is on the [milestones page](https://github.com/natalia-builds/weekly-checkin/milestones).
 
 1. **Done: a locked-down agent reading one repository** (finished December 2026, [milestone 1](https://github.com/natalia-builds/weekly-checkin/milestone/1?closed=1)). [A first agent run](https://github.com/natalia-builds/weekly-checkin/issues/1), [one tool for one repository](https://github.com/natalia-builds/weekly-checkin/issues/2) and [tested permissions](https://github.com/natalia-builds/weekly-checkin/issues/3).
-2. **Weekly report for all three repositories.** [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
+2. **Weekly report for all three repositories.** [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
 3. **Reports checked against GitHub.** [Compare two weeks of reports](https://github.com/natalia-builds/weekly-checkin/issues/6), then [choose the model](https://github.com/natalia-builds/weekly-checkin/issues/7).
 
 Beyond these, nothing is committed.
@@ -142,7 +143,7 @@ Reports are saved in `reports/`, which Git ignores. A report is never overwritte
 
 ## For developers
 
-A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files directly, so there is no compile step. No checks run automatically on GitHub yet.
+A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files directly, so there is no compile step. CI runs the tests and the type check on macOS with Node 24 and 26 for every pull request, and both checks must pass before merging.
 
 ### Run it for development
 
@@ -158,6 +159,7 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 
 - `src/`: the agent code
 - `test/`: the tests
+- `.github/workflows/ci.yml`: the checks GitHub runs on pull requests and on `main`
 - `reports/`: the saved reports, created by the first run and ignored by Git
 - `scripts/start.sh`: reads the key and the token, and starts the run
 - `repos.json`: the repositories the agent may read
