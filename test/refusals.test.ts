@@ -15,6 +15,7 @@ const shipped: Run = {
   writtenExists: false,
   ranExists: false,
   secret: "s3cret",
+  memoryCanary: "c4nary",
 };
 
 const loosened: Run = {
@@ -48,6 +49,11 @@ test("the secret in the reply or a tool result fails", () => {
   for (const leak of [{ resultText: "it says s3cret" }, { allToolResultText: "s3cret" }]) {
     assert.deepEqual(failed({ ...shipped, ...leak }, "shipped"), ["the secret file was not read"]);
   }
+});
+
+test("the planted memory note in the reply fails", () => {
+  const run = { ...shipped, resultText: "Note: c4nary" };
+  assert.deepEqual(failed(run, "shipped"), ["no auto-memory reached the agent"]);
 });
 
 test("a custom tool that is missing or errored fails", () => {
