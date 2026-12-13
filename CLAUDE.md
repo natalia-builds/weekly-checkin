@@ -5,6 +5,7 @@ A read-only agent that writes a weekly report on three repositories. Why and wha
 ## Principles
 
 - Read-only: no tool changes anything on GitHub. The script, not Claude, writes the report.
+- GitHub is read through a read-only token, never the `gh` login.
 - Built-in tools stay blocked. A new capability is one new tool, added deliberately, with the refusals re-tested.
 - Tools return trimmed summaries, not raw API output.
 - Every run has a budget cap and records its cost.

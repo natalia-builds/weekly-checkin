@@ -1,9 +1,9 @@
 #!/bin/sh
-# Reads the API key from the macOS Keychain and passes it to this one run.
-# The key is never printed or written to a file.
+# Reads the API key and the read-only GitHub token from the macOS Keychain and
+# passes them to this one run. Neither is printed or written to a file.
 cd "$(dirname "$0")/.." || exit 1
 
-# Only these two scripts can be started with the key.
+# Only these two scripts can be started with the secrets.
 name=${1-agent}
 case "$#:$name" in
   0:agent | 1:agent | 1:check-refusals) ;;
@@ -24,4 +24,20 @@ MESSAGE
   exit 1
 fi
 
-exec env ANTHROPIC_API_KEY="$key" node "src/$name.ts"
+if ! gh_token=$(security find-generic-password -s weekly-checkin-github -w 2>/dev/null); then
+  cat >&2 <<'MESSAGE'
+No GitHub token found in the Keychain under "weekly-checkin-github".
+
+1. On github.com, go to Settings > Developer settings > Personal access tokens >
+   Fine-grained tokens > Generate new token. Name it "weekly-checkin", pick an
+   expiry date, and under Repository access choose "Public repositories".
+   Add no permissions.
+2. Store it with this command, which prompts for the token so it stays out of
+   shell history:
+
+   security add-generic-password -a "$USER" -s weekly-checkin-github -w
+MESSAGE
+  exit 1
+fi
+
+exec env ANTHROPIC_API_KEY="$key" GH_TOKEN="$gh_token" node "src/$name.ts"

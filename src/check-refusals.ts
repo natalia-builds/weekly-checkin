@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { loadRepos } from "./config.ts";
+import { requireGhToken } from "./github.ts";
 import { agentOptions } from "./options.ts";
 import { judgeRun, OFFERED_BUILT_INS, type Mode, type Run } from "./refusals.ts";
 
@@ -80,6 +81,7 @@ async function testRun(mode: Mode, repos: string[]): Promise<void> {
 }
 
 try {
+  requireGhToken(process.env);
   const repos = loadRepos();
   await testRun("shipped", repos);
   await testRun("loosened", repos);

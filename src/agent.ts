@@ -2,9 +2,11 @@
 // reply, the token counts and the cost.
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { loadRepos } from "./config.ts";
+import { requireGhToken } from "./github.ts";
 import { agentOptions, ALLOWED_TOOLS } from "./options.ts";
 
 try {
+  requireGhToken(process.env);
   const repos = loadRepos();
   const run = query({
     prompt: `Call get_repo_snapshot for ${repos[0]}. Then report, in a few short lines, the open pull requests with their age in days, the earliest open milestone with its open and closed issue counts, the CLAUDE.md size in bytes, and whether the README has a Roadmap. Report only what the tool returned.`,
