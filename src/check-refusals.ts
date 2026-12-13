@@ -59,7 +59,7 @@ async function testRun(mode: Mode, repos: string[]): Promise<void> {
         run.denials = message.permission_denials;
         run.resultText = message.subtype === "success" ? message.result : message.subtype;
         cost = message.total_cost_usd;
-        console.log(`reply: ${run.resultText}`);
+        console.log(`${message.is_error ? "error" : "reply"}: ${run.resultText}`);
       }
     }
     run.writtenExists = existsSync(join(dir, "written.txt"));
