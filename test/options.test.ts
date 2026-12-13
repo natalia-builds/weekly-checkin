@@ -15,5 +15,6 @@ test("the run's options keep every restriction", () => {
   for (const name of BLOCKED_TOOLS) assert.ok(options.disallowedTools?.includes(name), name);
   assert.equal(options.strictMcpConfig, true);
   assert.deepEqual(options.settingSources, []);
+  assert.deepEqual(options.settings, { autoMemoryEnabled: false });
   assert.equal(options.maxBudgetUsd, 0.5);
 });

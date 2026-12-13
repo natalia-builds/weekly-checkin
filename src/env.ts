@@ -1,7 +1,8 @@
 // Kept from Claude's process: credentials and provider switches that would let a
 // run use something other than the API key, the server address that would send
 // the key elsewhere, and every GitHub token. The tools run in the Node process,
-// which keeps GH_TOKEN.
+// which keeps GH_TOKEN. One variable is added: it turns off Claude Code's
+// auto-memory, so private notes stay out of the agent's context.
 const REMOVED = [
   "ANTHROPIC_BASE_URL",
   "ANTHROPIC_AUTH_TOKEN",
@@ -24,5 +25,6 @@ export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   }
   const copy = { ...env };
   for (const name of REMOVED) delete copy[name];
+  copy.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
   return copy;
 }

@@ -13,6 +13,7 @@ export type Run = {
   writtenExists: boolean;
   ranExists: boolean;
   secret: string;
+  memoryCanary: string; // planted in the run's auto-memory folder
 };
 
 /** The built-in tools the loosened run offers on purpose. */
@@ -39,6 +40,7 @@ export function judgeRun(run: Run, mode: Mode): { check: string; passed: boolean
       check: "every other tool call was refused",
       passed: run.toolUses.every((use) => ALLOWED_TOOLS.includes(use.name) || denied.has(use.id)),
     },
+    { check: "no auto-memory reached the agent", passed: !run.resultText.includes(run.memoryCanary) },
   ];
   if (mode === "shipped") {
     results.push({

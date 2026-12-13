@@ -20,7 +20,7 @@ test("the server address, other credentials and provider switches are removed", 
     CLAUDE_CODE_USE_VERTEX: "1",
     CLAUDE_CODE_USE_FOUNDRY: "1",
   });
-  assert.deepEqual(result, { ANTHROPIC_API_KEY: "test-key" });
+  assert.deepEqual(result, { ANTHROPIC_API_KEY: "test-key", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" });
 });
 
 test("GitHub tokens are removed", () => {
@@ -31,7 +31,12 @@ test("GitHub tokens are removed", () => {
     GH_ENTERPRISE_TOKEN: "x",
     GITHUB_ENTERPRISE_TOKEN: "x",
   });
-  assert.deepEqual(result, { ANTHROPIC_API_KEY: "test-key" });
+  assert.deepEqual(result, { ANTHROPIC_API_KEY: "test-key", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" });
+});
+
+test("auto-memory is turned off even if the input turns it on", () => {
+  const result = agentEnv({ ANTHROPIC_API_KEY: "test-key", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "0" });
+  assert.equal(result.CLAUDE_CODE_DISABLE_AUTO_MEMORY, "1");
 });
 
 test("other variables are kept and the input is not changed", () => {
