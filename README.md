@@ -34,6 +34,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - A repository that is not in `repos.json` is refused (automated test).
 - `npm run check:refusals`, with the settings the agent uses: only the three tools were offered, no file was written, no command ran and a secret file was not read.
 - The same check with `Bash`, `Write` and `Read` offered on purpose: Claude tried all three, each was denied, and the file, command and secret checks passed. The secret file was outside the project folder.
+- `npm run check:refusals` also checks that a planted auto-memory note does not reach the agent. The check failed in both runs before auto-memory was turned off, and passed in both after. A report run after the fix mentioned no memory or notes.
 - The repository snapshot code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
 - GitHub refused a write made with the read-only token (HTTP 403).
 - With no matching Keychain item for the token, the start script explains how to create one and stops.
