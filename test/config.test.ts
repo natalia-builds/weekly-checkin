@@ -15,7 +15,7 @@ function file(text: string): string {
 }
 
 test("a valid list loads", () => {
-  assert.deepEqual(loadRepos(file('["owner/name", "a-b/c.d_e"]')), ["owner/name", "a-b/c.d_e"]);
+  assert.deepEqual(loadRepos(file('["owner/name", "a-b/c.d_e"]')), ["owner/name", "broken/on-purpose"]);
 });
 
 test("a missing file throws", () => {
