@@ -10,9 +10,10 @@ test("an empty key throws", () => {
   assert.throws(() => agentEnv({ ANTHROPIC_API_KEY: "" }), /ANTHROPIC_API_KEY/);
 });
 
-test("other credentials and provider switches are removed", () => {
+test("the server address, other credentials and provider switches are removed", () => {
   const result = agentEnv({
     ANTHROPIC_API_KEY: "test-key",
+    ANTHROPIC_BASE_URL: "https://example.com",
     ANTHROPIC_AUTH_TOKEN: "x",
     CLAUDE_CODE_OAUTH_TOKEN: "x",
     CLAUDE_CODE_USE_BEDROCK: "1",

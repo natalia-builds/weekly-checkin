@@ -1,6 +1,7 @@
 // Credentials and provider switches that would let a run use something other
-// than the API key.
+// than the API key, and the server address that would send the key elsewhere.
 const REMOVED = [
+  "ANTHROPIC_BASE_URL",
   "ANTHROPIC_AUTH_TOKEN",
   "CLAUDE_CODE_OAUTH_TOKEN",
   "CLAUDE_CODE_USE_BEDROCK",
