@@ -1,0 +1,53 @@
+# Operations
+
+How the project runs day to day. For what it is and why, see the [concept brief](concept-brief.md). For rules, see `CLAUDE.md`.
+
+## Where things live
+
+| What | Where |
+| --- | --- |
+| Code and history | [natalia-builds/weekly-checkin](https://github.com/natalia-builds/weekly-checkin) |
+| Open work | [GitHub Issues](https://github.com/natalia-builds/weekly-checkin/issues), grouped by [milestones](https://github.com/natalia-builds/weekly-checkin/milestones) |
+
+## Running it locally
+
+Not yet. There is no code to run.
+
+## Publishing
+
+Nothing is published. Changes reach `main` through pull requests. A ruleset on `main` requires a pull request and blocks force pushes and deletion, with no bypass. No status checks are required yet.
+
+## Scheduled jobs
+
+Not yet.
+
+## Outside accounts and secrets
+
+Not yet.
+
+GitHub's Dependabot alerts are turned on for the repository (repository Settings). They compare the project's lockfiles with GitHub's list of known security problems, show matches on the repository's Security tab, and notify the maintainer as their GitHub notification settings say. Dependabot's automatic fix pull requests ("security updates") are off.
+
+## Recurring chores
+
+### Answering a Dependabot alert
+
+Applies once the project has dependencies.
+
+When GitHub reports a Dependabot alert, or once a month:
+
+1. Run `npm audit`, then `npm audit --omit=dev`, which leaves out tools used only to build and test. Dependabot lists each advisory separately, so its count can be higher than npm's.
+2. If the second command reports a finding, open an Issue labeled `bug` straight away.
+3. Otherwise, if `npm audit fix` (without `--force`) would fix something, open an Issue for it. Check the result by running the agent before merging.
+4. If the only fix is `npm audit fix --force` or a move back to an older major version, don't apply it. Write down which release would fix it and check again next month.
+
+## Planning, building and reviewing
+
+Work is split between two Claude models: a more capable one (Opus) plans and reviews, and a faster one (Sonnet, at medium effort) builds. The plan lives in the GitHub Issue, so a build chat needs nothing else to start.
+
+Every chat opens in the project folder, so `CLAUDE.md` loads automatically, and handles one task. Before a chat ends, everything important is written down in the repository or on GitHub.
+
+1. **Plan (Opus):** open a chat, choose Opus, and type `/next`. It reads `CLAUDE.md`, the README Roadmap, open pull requests and the earliest open milestone, then recommends what comes next. Once told to start, it settles the open decisions, then rewrites the Issue so it can be built without further choices: numbered steps naming the files and commands, Done-when checkboxes, and what is out of scope. Work too big for one short session is split into several Issues. A planned Issue gets the `ready to build` label; one still waiting on a decision gets `needs a detailed plan`.
+2. **Build (Sonnet):** open a new chat, choose Sonnet and medium effort in the model picker, and type `/build <number>`. It reads the Issue and the project's docs, works on a new branch, runs the tests and the build, checks the change in a browser, and opens a pull request that says what was and wasn't tested. It stops and asks if the Issue is unclear. One Issue per chat.
+3. **Review (Opus):** bring the pull request back to a `/next` chat. The review checks the change against the Issue, runs the tests and the build, tries it in a browser (awkward inputs, a 375px width, dark mode, the keyboard), and checks that the README and docs are still accurate. Small fixes go on the pull request's branch. Only verified Done-when boxes are ticked, and merging stays with the maintainer.
+
+Issues that change the same files are built one at a time, each merged before the next starts, so they don't conflict.
