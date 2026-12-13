@@ -21,13 +21,14 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. No run with a real API key has been made since saving was added.
+**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test.
 
 **What has been tested:**
 
 - The automated tests and the type check pass on macOS.
 - With no stored key, `npm start` explains how to add one and stops.
-- Report saving, with a stand-in for the Agent SDK and so no API call: a successful run saved a report, a second one the same day saved `-2.md`, a run that hit the budget cap or had a rejected key saved nothing, and when the folder could not be created the reply was printed and the run failed. No report written by Claude has been checked.
+- Report saving, with a stand-in for the Agent SDK and so no API call: a successful run saved a report, a second one the same day saved `-2.md`, a run that hit the budget cap or had a rejected key saved nothing, and when the folder could not be created the reply was printed and the run failed.
+- Two runs with a real API key on the same day saved `YYYY-MM-DD.md` and `YYYY-MM-DD-2.md`. Each had the title, one section per repository starting with its urgency in words, the longest-stalled issue and the `## Run` section, and the second run left the first report unchanged. The open pull requests, earliest open milestones, `CLAUDE.md` sizes and stalled issues in the first report matched GitHub.
 - A run with a real API key, made before reports were added, read all three repositories and the detail of one issue. Its reply matched GitHub for open pull requests (there were none), the earliest open milestones, the `CLAUDE.md` sizes, the README Roadmaps and the stalled issues.
 - The issue detail code, called directly on four issues with comments, returned the same last comment authors and dates as GitHub, with long comments cut. Called directly on a closed pull request, it reported the kind as a pull request. A full run has not read a pull request's detail.
 - A repository that is not in `repos.json` is refused (automated test).
@@ -87,12 +88,13 @@ Beyond these, nothing is committed.
 
 ## Limitations and known gaps
 
-- **Reports are unchecked.** No saved report has been compared with GitHub.
+- **Reports checked once.** One saved report has been compared with GitHub. The two weeks of checks in [#6](https://github.com/natalia-builds/weekly-checkin/issues/6) have not been made.
+- **The agent reads auto-memory.** The Agent SDK loads Claude Code's auto-memory file for the project folder (`~/.claude/projects/<folder>/memory/MEMORY.md`) into the agent's context, and both test reports quoted it. Nothing turns this off yet.
 - **Public repositories only.** The GitHub token cannot read a private one ([record](docs/decisions/github-access.md)).
 - **First 100 only.** Pull requests and milestones past the first 100 are not read. Only the first 100 open issues and pull requests per repository are checked for stalled issues.
 - **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
-- **The cost of a report run is not measured.** One run over the three repositories, made before reports were added, cost less than one US cent. A run stops at $0.50.
+- **Cost is measured twice.** Two report runs over the three repositories cost about $0.002 each. A run stops at $0.50.
 - **Run by hand.** A schedule is not planned until two reports in a row are accurate.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
 
