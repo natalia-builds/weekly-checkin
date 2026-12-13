@@ -27,7 +27,7 @@ try {
     } else if (message.type === "result") {
       // A "success" result can still carry an error, such as a rejected key.
       if (message.subtype === "success") {
-        console.log(`reply: ${message.result}`);
+        console.log(`${message.is_error ? "error" : "reply"}: ${message.result}`);
       } else {
         console.log(`error: ${message.subtype}`);
       }
