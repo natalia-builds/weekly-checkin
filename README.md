@@ -28,7 +28,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The automated tests and the type check pass on macOS.
 - With no stored key, `npm start` explains how to add one and stops.
 - With a made-up key, the run reports an empty tool list, prints the rejection and stops with an error.
-- A run with a real API key has not been verified.
+- A run with a real API key returns a reply and its cost, with `apiKeySource` as `ANTHROPIC_API_KEY` and an empty tool list.
 
 ## Who it's for and the problem it solves
 
