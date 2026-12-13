@@ -14,4 +14,4 @@ MESSAGE
   exit 1
 fi
 
-exec env ANTHROPIC_API_KEY="$key" node src/hello.ts
+exec env ANTHROPIC_API_KEY="$key" node src/agent.ts

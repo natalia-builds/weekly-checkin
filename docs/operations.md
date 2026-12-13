@@ -9,12 +9,13 @@ How the project runs day to day. For what it is and why, see the [concept brief]
 | Code and history | [natalia-builds/weekly-checkin](https://github.com/natalia-builds/weekly-checkin) |
 | Agent code | `src/`, with tests in `test/` |
 | Start script | `scripts/start.sh` |
+| Repositories the agent may read | `repos.json` |
 | API key | The macOS Keychain, item `weekly-checkin-anthropic` |
 | Open work | [GitHub Issues](https://github.com/natalia-builds/weekly-checkin/issues), grouped by [milestones](https://github.com/natalia-builds/weekly-checkin/milestones) |
 
 ## Running it locally
 
-Needs macOS and Node.js 24 or later.
+Needs macOS, Node.js 24 or later and the GitHub CLI (`gh`).
 
 ```bash
 npm install
@@ -24,7 +25,7 @@ npm install
 npm start
 ```
 
-`npm start` reads the API key from the Keychain and sets `ANTHROPIC_API_KEY` for that run only. The run is billed, stops unless it is using that key, and is capped at $0.50. `npm test` and `npm run build` make no API calls.
+`npm start` reads the API key from the Keychain and sets `ANTHROPIC_API_KEY` for that run only. The run is billed, stops unless it is using that key, and is capped at $0.50. It reads GitHub with the existing `gh` login (`gh auth login`), using GET requests only. `npm test` and `npm run build` make no API calls.
 
 ## Publishing
 

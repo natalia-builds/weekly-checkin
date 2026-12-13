@@ -21,14 +21,15 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A first agent run exists: it sends one fixed question to Claude and prints the reply. It does not read any repository yet.
+**Early development.** A run reads one repository through a read-only tool and prints a short summary. No report is saved yet.
 
 **What has been tested:**
 
 - The automated tests and the type check pass on macOS.
 - With no stored key, `npm start` explains how to add one and stops.
-- With a made-up key, the run reports an empty tool list, prints the rejection and stops with an error.
-- A run with a real API key returns a reply and its cost, with `apiKeySource` as `ANTHROPIC_API_KEY` and an empty tool list.
+- A run with a real API key called the one tool, and its reply matched GitHub for open pull requests, the earliest open milestone, the `CLAUDE.md` size and the README Roadmap.
+- The tool refuses a repository that is not in `repos.json`.
+- The tool's code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
 
 ## Who it's for and the problem it solves
 
@@ -36,11 +37,19 @@ For someone who works on a few side projects at weekends. Pull requests go stale
 
 ## What it does today
 
-`npm start` asks Claude Haiku 5.5 "In one sentence, what is a pull request?" with no tools. It prints:
+`npm start` asks Claude Haiku 5.5 to summarize the first repository in `repos.json`. Claude has one tool, `get_repo_snapshot`, which reads:
+
+- open pull requests with their age in days
+- the earliest open milestone with its open and closed issue counts
+- the size of `CLAUDE.md` in bytes
+- whether the README has a Roadmap heading
+
+The run prints:
 
 - where the credential came from, the model and the tool list
-- the reply, or the error
-- the cost of the run in US dollars
+- each tool call
+- Claude's summary, or the error
+- token counts for each model and the cost of the run in US dollars
 
 The run stops unless it is using an API key, and has a spending cap of $0.50. No report is written yet.
 
@@ -63,7 +72,10 @@ Beyond these, nothing is committed.
 
 ## Limitations and known gaps
 
-- **No report yet.** The only run asks one fixed question and reads nothing from GitHub.
+- **One repository.** Only the first entry in `repos.json` is read.
+- **Refusals are not tested yet.** Built-in tools are removed from the run, but blocking and testing that is still to come ([issue #3](https://github.com/natalia-builds/weekly-checkin/issues/3)).
+- **No report yet.** The summary is printed in the terminal and not saved.
+- **First 100 only.** Pull requests and milestones past the first 100 are not read.
 - **macOS only.** The API key is read from the macOS Keychain.
 - **Cost is unmeasured.** The aim is well under $0.50 a run, with a hard cap at that figure.
 - **Run by hand.** A schedule is not planned until two reports in a row are accurate.
@@ -73,7 +85,7 @@ Beyond these, nothing is committed.
 
 ## How to use it
 
-It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or later and an API key from a [Claude Console](https://platform.claude.com/) account.
+It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or later, the [GitHub CLI](https://cli.github.com/) (`gh`) and an API key from a [Claude Console](https://platform.claude.com/) account.
 
 ### First steps
 
@@ -91,7 +103,14 @@ It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or 
    security add-generic-password -a "$USER" -s weekly-checkin-anthropic -w
    ```
 
-5. Run the agent:
+5. Log the GitHub CLI in, if it is not already. The agent reads GitHub with this login:
+
+   ```bash
+   gh auth login
+   ```
+
+6. List the repositories in `repos.json`, each as `"owner/name"`.
+7. Run the agent:
 
    ```bash
    npm start
@@ -121,6 +140,7 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 - `src/`: the agent code
 - `test/`: the tests
 - `scripts/start.sh`: reads the key and starts the run
+- `repos.json`: the repositories the agent may read
 - `docs/`: the concept brief, decision records and operations notes
 - [CLAUDE.md](CLAUDE.md): the project's principles and working rules
 
