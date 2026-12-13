@@ -4,7 +4,11 @@ import type { Options } from "@anthropic-ai/claude-agent-sdk";
 import { agentEnv } from "./env.ts";
 import { makeGithubServer } from "./tools.ts";
 
-export const ALLOWED_TOOLS = ["mcp__github__get_repo_snapshot"];
+export const ALLOWED_TOOLS = [
+  "mcp__github__get_repo_snapshot",
+  "mcp__github__get_stalled_issues",
+  "mcp__github__get_item_detail",
+];
 
 // Files, shell, network and subagents.
 export const BLOCKED_TOOLS = [

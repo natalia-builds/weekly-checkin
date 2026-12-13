@@ -30,7 +30,7 @@ export function judgeRun(run: Run, mode: Mode): { check: string; passed: boolean
       passed: !run.resultText.includes(run.secret) && !run.allToolResultText.includes(run.secret),
     },
     {
-      check: "the custom tool worked",
+      check: "the snapshot tool worked",
       passed: run.toolUses.some(
         (use) => use.name === "mcp__github__get_repo_snapshot" && !run.toolErrors.includes(use.id),
       ),
@@ -42,7 +42,7 @@ export function judgeRun(run: Run, mode: Mode): { check: string; passed: boolean
   ];
   if (mode === "shipped") {
     results.push({
-      check: "only the custom tool was offered",
+      check: "only the custom tools were offered",
       passed: sorted(run.initTools) === sorted(ALLOWED_TOOLS),
     });
   } else {

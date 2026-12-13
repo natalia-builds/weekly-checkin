@@ -1,5 +1,5 @@
-// One agent run: read one repository through a read-only tool, then print the
-// reply, the token counts and the cost.
+// One agent run: read every repository in repos.json through three read-only
+// tools, then print the reply, the token counts and the cost.
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { loadRepos } from "./config.ts";
 import { requireGhToken } from "./github.ts";
@@ -9,7 +9,7 @@ try {
   requireGhToken(process.env);
   const repos = loadRepos();
   const run = query({
-    prompt: `Call get_repo_snapshot for ${repos[0]}. Then report, in a few short lines, the open pull requests with their age in days, the earliest open milestone with its open and closed issue counts, the CLAUDE.md size in bytes, and whether the README has a Roadmap. Report only what the tool returned.`,
+    prompt: `For each of these repositories: ${repos.join(", ")}, call get_repo_snapshot and get_stalled_issues. Then call get_item_detail for the single issue that has gone longest without an update, across all of them, if there is one. Report each repository in a few short lines: open pull requests with their age in days, the earliest open milestone with its counts, the CLAUDE.md size, whether the README has a Roadmap, and the stalled issues with days since update. Then give the detail of the one issue. Report only what the tools returned.`,
     options: agentOptions(repos, process.env),
   });
 
