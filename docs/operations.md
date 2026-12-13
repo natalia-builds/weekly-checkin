@@ -7,11 +7,24 @@ How the project runs day to day. For what it is and why, see the [concept brief]
 | What | Where |
 | --- | --- |
 | Code and history | [natalia-builds/weekly-checkin](https://github.com/natalia-builds/weekly-checkin) |
+| Agent code | `src/`, with tests in `test/` |
+| Start script | `scripts/start.sh` |
+| API key | The macOS Keychain, item `weekly-checkin-anthropic` |
 | Open work | [GitHub Issues](https://github.com/natalia-builds/weekly-checkin/issues), grouped by [milestones](https://github.com/natalia-builds/weekly-checkin/milestones) |
 
 ## Running it locally
 
-Not yet. There is no code to run.
+Needs macOS and Node.js 24 or later.
+
+```bash
+npm install
+```
+
+```bash
+npm start
+```
+
+`npm start` reads the API key from the Keychain and sets `ANTHROPIC_API_KEY` for that run only. The run is billed, stops unless it is using that key, and is capped at $0.50. `npm test` and `npm run build` make no API calls.
 
 ## Publishing
 
@@ -23,7 +36,11 @@ Not yet.
 
 ## Outside accounts and secrets
 
-Not yet.
+Runs are billed per token to a Claude Console account through an API key. The key is kept only in the macOS Keychain, never in the project folder or a shell profile. This command stores it and prompts for it, so it stays out of shell history:
+
+```bash
+security add-generic-password -a "$USER" -s weekly-checkin-anthropic -w
+```
 
 GitHub's Dependabot alerts are turned on for the repository (repository Settings). They compare the project's lockfiles with GitHub's list of known security problems, show matches on the repository's Security tab, and notify the maintainer as their GitHub notification settings say. Dependabot's automatic fix pull requests ("security updates") are off.
 

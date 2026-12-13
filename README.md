@@ -21,11 +21,14 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Planning.** The plan and documentation exist. No code has been written.
+**Early development.** A first agent run exists: it sends one fixed question to Claude and prints the reply. It does not read any repository yet.
 
 **What has been tested:**
 
-- Nothing yet: there is nothing to run.
+- The automated tests and the type check pass on macOS.
+- With no stored key, `npm start` explains how to add one and stops.
+- With a made-up key, the run reports an empty tool list, prints the rejection and stops with an error.
+- A run with a real API key returns a reply and its cost, with `apiKeySource` as `ANTHROPIC_API_KEY` and an empty tool list.
 
 ## Who it's for and the problem it solves
 
@@ -33,7 +36,13 @@ For someone who works on a few side projects at weekends. Pull requests go stale
 
 ## What it does today
 
-Not yet.
+`npm start` asks Claude Haiku 5.5 "In one sentence, what is a pull request?" with no tools. It prints:
+
+- where the credential came from, the model and the tool list
+- the reply, or the error
+- the cost of the run in US dollars
+
+The run stops unless it is using an API key, and has a spending cap of $0.50. No report is written yet.
 
 ## Design decisions and tradeoffs
 
@@ -54,7 +63,8 @@ Beyond these, nothing is committed.
 
 ## Limitations and known gaps
 
-- **Nothing runs yet.** This repository holds the plan only.
+- **No report yet.** The only run asks one fixed question and reads nothing from GitHub.
+- **macOS only.** The API key is read from the macOS Keychain.
 - **Cost is unmeasured.** The aim is well under $0.50 a run, with a hard cap at that figure.
 - **Run by hand.** A schedule is not planned until two reports in a row are accurate.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
@@ -63,28 +73,54 @@ Beyond these, nothing is committed.
 
 ## How to use it
 
-Not yet.
+It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or later and an API key from a [Claude Console](https://platform.claude.com/) account.
 
 ### First steps
 
-1. Not yet.
+1. Download the code and open its folder in a terminal.
+2. Install the packages:
+
+   ```bash
+   npm install
+   ```
+
+3. Create an API key in the Claude Console.
+4. Store the key in the Keychain. The command prompts for it, so it stays out of shell history:
+
+   ```bash
+   security add-generic-password -a "$USER" -s weekly-checkin-anthropic -w
+   ```
+
+5. Run the agent:
+
+   ```bash
+   npm start
+   ```
 
 ### Your data and backups
 
-Not yet. Reports will be saved in `reports/`, which Git ignores.
+Nothing is saved yet: the output is printed in the terminal. The key stays in the Keychain. Reports will be saved in `reports/`, which Git ignores.
 
 ---
 
 ## For developers
 
-Planned as a TypeScript script using the Claude Agent SDK. There are no automated checks yet.
+A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files directly, so there is no compile step. No checks run automatically on GitHub yet.
 
 ### Run it for development
 
-Not yet.
+| Command | What it does |
+| --- | --- |
+| `npm install` | Installs the packages |
+| `npm test` | Runs the tests, which make no API calls |
+| `npm run build` | Checks the types and writes no files |
+| `npm start` | Runs the agent with the key from the Keychain (billed) |
 
 ### Where things live
 
+- `src/`: the agent code
+- `test/`: the tests
+- `scripts/start.sh`: reads the key and starts the run
 - `docs/`: the concept brief, decision records and operations notes
 - [CLAUDE.md](CLAUDE.md): the project's principles and working rules
 
