@@ -21,4 +21,4 @@ Three custom tools: `get_repo_snapshot`, `get_stalled_issues` and `get_item_deta
 
 - Built-in tools have to be blocked, and the block tested.
 - Each new kind of question is one new tool, added deliberately.
-- GitHub access uses the existing `gh` login. Claude access needs an API key, which is never kept in the project folder.
+- GitHub access first used the existing `gh` login. It now uses a read-only token instead ([record](github-access.md)). Claude access needs an API key, which is never kept in the project folder.
