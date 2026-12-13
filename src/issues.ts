@@ -43,7 +43,7 @@ export async function getStalledIssues(repo: string, now: Date, api = ghApi) {
   // most stalled issues are always on the first page.
   const page = await api(`repos/${repo}/issues?state=open&sort=updated&direction=asc&per_page=100`);
   if (page === null) {
-    throw new Error(`GitHub returned 404 for ${repo}. Check the name and the gh login.`);
+    throw new Error(`GitHub returned 404 for ${repo}. Check the name, and that the repository is public: the token reads public repositories only.`);
   }
   const items: Item[] = JSON.parse(page);
   return {

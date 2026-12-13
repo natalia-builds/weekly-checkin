@@ -47,7 +47,7 @@ export async function getRepoSnapshot(repo: string, now: Date, api = ghApi) {
   // A missing file is a finding. A missing list means the repository itself
   // could not be read.
   if (pulls === null || milestones === null) {
-    throw new Error(`GitHub returned 404 for ${repo}. Check the name and the gh login.`);
+    throw new Error(`GitHub returned 404 for ${repo}. Check the name, and that the repository is public: the token reads public repositories only.`);
   }
   return {
     repo,

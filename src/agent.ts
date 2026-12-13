@@ -1,5 +1,5 @@
-// One agent run: read one repository through a read-only tool, then print the
-// reply, the token counts and the cost.
+// One agent run: read every repository in repos.json through three read-only
+// tools, then print the reply, the token counts and the cost.
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { loadRepos } from "./config.ts";
 import { requireGhToken } from "./github.ts";

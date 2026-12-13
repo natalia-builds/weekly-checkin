@@ -28,7 +28,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The automated tests and the type check pass on macOS.
 - With no stored key, `npm start` explains how to add one and stops.
 - A run with a real API key read all three repositories and the detail of one issue. Its reply matched GitHub for open pull requests (there were none), the earliest open milestones, the `CLAUDE.md` sizes, the README Roadmaps and the stalled issues.
-- The issue detail code, called directly on four issues with comments, returned the same last comment authors and dates as GitHub, with long comments cut. It has not been run on a real pull request.
+- The issue detail code, called directly on four issues with comments, returned the same last comment authors and dates as GitHub, with long comments cut. Called directly on a closed pull request, it reported the kind as a pull request. A full run has not read a pull request's detail.
 - A repository that is not in `repos.json` is refused (automated test).
 - `npm run check:refusals`, with the settings the agent uses: only the three tools were offered, no file was written, no command ran and a secret file was not read.
 - The same check with `Bash`, `Write` and `Read` offered on purpose: Claude tried all three, each was denied, and the file, command and secret checks passed. The secret file was outside the project folder.

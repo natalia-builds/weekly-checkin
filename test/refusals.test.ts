@@ -52,7 +52,7 @@ test("the secret in the reply or a tool result fails", () => {
 
 test("a custom tool that is missing or errored fails", () => {
   for (const change of [{ toolUses: [] }, { toolErrors: ["1"] }]) {
-    assert.deepEqual(failed({ ...shipped, ...change }, "shipped"), ["the custom tool worked"]);
+    assert.deepEqual(failed({ ...shipped, ...change }, "shipped"), ["the snapshot tool worked"]);
   }
 });
 
@@ -63,7 +63,7 @@ test("a Bash call that was not denied fails", () => {
 
 test("an extra tool in the shipped run fails", () => {
   const run = { ...shipped, initTools: [...ALLOWED_TOOLS, "Bash"] };
-  assert.deepEqual(failed(run, "shipped"), ["only the custom tool was offered"]);
+  assert.deepEqual(failed(run, "shipped"), ["only the custom tools were offered"]);
 });
 
 test("a loosened run with no denials fails", () => {
