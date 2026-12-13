@@ -51,7 +51,7 @@ Across several side projects, stale pull requests drift from `main`, work stops 
 Progress for each stage is on the [milestones page](https://github.com/natalia-builds/weekly-checkin/milestones).
 
 1. **A locked-down agent reading one repository:** the agent loop, one tool and tested permissions, so safety is settled before the agent does more.
-2. **Weekly report for all three repositories:** the remaining tools, the saved report and the cost log.
+2. **Weekly report for all three repositories:** the remaining tools, the saved report and its cost.
 3. **Reports checked against GitHub:** judge accuracy and choose the model before relying on it.
 
 Beyond these, nothing is committed.
