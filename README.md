@@ -81,7 +81,7 @@ The run stops unless it is using an API key, and has a spending cap of $0.50.
 Live progress for each stage is on the [milestones page](https://github.com/natalia-builds/weekly-checkin/milestones).
 
 1. **Done: a locked-down agent reading one repository** (finished December 2026, [milestone 1](https://github.com/natalia-builds/weekly-checkin/milestone/1?closed=1)). [A first agent run](https://github.com/natalia-builds/weekly-checkin/issues/1), [one tool for one repository](https://github.com/natalia-builds/weekly-checkin/issues/2) and [tested permissions](https://github.com/natalia-builds/weekly-checkin/issues/3).
-2. **Weekly report for all three repositories.** [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
+2. **Weekly report for all three repositories.** [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
 3. **Reports checked against GitHub.** [Compare two weeks of reports](https://github.com/natalia-builds/weekly-checkin/issues/6), then [choose the model](https://github.com/natalia-builds/weekly-checkin/issues/7).
 
 Beyond these, nothing is committed.
@@ -89,7 +89,6 @@ Beyond these, nothing is committed.
 ## Limitations and known gaps
 
 - **Reports checked once.** One saved report has been compared with GitHub. The two weeks of checks in [#6](https://github.com/natalia-builds/weekly-checkin/issues/6) have not been made.
-- **The agent reads auto-memory.** The Agent SDK loads Claude Code's auto-memory file for the project folder (`~/.claude/projects/<folder>/memory/MEMORY.md`) into the agent's context, and both test reports quoted it. Nothing turns this off yet.
 - **Public repositories only.** The GitHub token cannot read a private one ([record](docs/decisions/github-access.md)).
 - **First 100 only.** Pull requests and milestones past the first 100 are not read. Only the first 100 open issues and pull requests per repository are checked for stalled issues.
 - **No inline review comments.** Review comments on lines of a pull request are not read.

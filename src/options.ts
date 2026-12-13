@@ -34,6 +34,8 @@ export function agentOptions(repos: string[], env: NodeJS.ProcessEnv): Options {
     disallowedTools: BLOCKED_TOOLS,
     permissionMode: "dontAsk", // anything not pre-approved is denied
     settingSources: [], // no user or project settings, and no CLAUDE.md
+    // Stops the SDK loading Claude Code's auto-memory into the agent's context.
+    settings: { autoMemoryEnabled: false },
     persistSession: false,
     maxBudgetUsd: 0.5,
     maxTurns: 15,

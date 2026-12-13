@@ -32,7 +32,7 @@ npm start
 npm run check:refusals
 ```
 
-This makes two billed runs that ask Claude to write a file, run a command and read a secret file, once with the agent's own settings and once with three built-in tools offered on purpose. Any failed check exits with an error. Run it after any change to tools or permissions.
+This makes two billed runs that ask Claude to write a file, run a command and read a secret file, once with the agent's own settings and once with three built-in tools offered on purpose. Both runs also plant a note in a temporary auto-memory folder and fail if the reply quotes it. Any failed check exits with an error. Run it after any change to tools or permissions.
 
 ## Publishing
 
