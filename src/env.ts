@@ -1,5 +1,7 @@
-// Credentials and provider switches that would let a run use something other
-// than the API key, and the server address that would send the key elsewhere.
+// Kept from Claude's process: credentials and provider switches that would let a
+// run use something other than the API key, the server address that would send
+// the key elsewhere, and every GitHub token. The tools run in the Node process,
+// which keeps GH_TOKEN.
 const REMOVED = [
   "ANTHROPIC_BASE_URL",
   "ANTHROPIC_AUTH_TOKEN",
@@ -7,6 +9,10 @@ const REMOVED = [
   "CLAUDE_CODE_USE_BEDROCK",
   "CLAUDE_CODE_USE_VERTEX",
   "CLAUDE_CODE_USE_FOUNDRY",
+  "GH_TOKEN",
+  "GITHUB_TOKEN",
+  "GH_ENTERPRISE_TOKEN",
+  "GITHUB_ENTERPRISE_TOKEN",
 ];
 
 /** Returns the environment for the agent, or throws if there is no API key. */

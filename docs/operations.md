@@ -11,6 +11,7 @@ How the project runs day to day. For what it is and why, see the [concept brief]
 | Start script | `scripts/start.sh` |
 | Repositories the agent may read | `repos.json` |
 | API key | The macOS Keychain, item `weekly-checkin-anthropic` |
+| GitHub token | The macOS Keychain, item `weekly-checkin-github` |
 | Open work | [GitHub Issues](https://github.com/natalia-builds/weekly-checkin/issues), grouped by [milestones](https://github.com/natalia-builds/weekly-checkin/milestones) |
 
 ## Running it locally
@@ -25,7 +26,7 @@ npm install
 npm start
 ```
 
-`npm start` reads the API key from the Keychain and sets `ANTHROPIC_API_KEY` for that run only. The run is billed, stops unless it is using that key, and is capped at $0.50. It reads GitHub with the existing `gh` login (`gh auth login`), using GET requests only. `npm test` and `npm run build` make no API calls.
+`npm start` reads the API key and the GitHub token from the Keychain and sets `ANTHROPIC_API_KEY` and `GH_TOKEN` for that run only. The run is billed, stops unless it is using that key, and is capped at $0.50. It reads GitHub through `gh` with the read-only token, using GET requests only. `npm test` and `npm run build` make no API calls.
 
 ```bash
 npm run check:refusals
@@ -49,9 +50,23 @@ Runs are billed per token to a Claude Console account through an API key. The ke
 security add-generic-password -a "$USER" -s weekly-checkin-anthropic -w
 ```
 
+GitHub is read with a fine-grained personal access token that has only "Public repositories" (read-only) access and no added permissions, so GitHub refuses any write made with it ([record](decisions/github-access.md)). Runs no longer use the `gh` login, and stop if the token is missing. The token is given to the tools only, never to Claude's own process. It is kept only in the macOS Keychain. To create it, go to Settings > Developer settings > Personal access tokens > Fine-grained tokens on github.com. This command stores it and prompts for it:
+
+```bash
+security add-generic-password -a "$USER" -s weekly-checkin-github -w
+```
+
 GitHub's Dependabot alerts are turned on for the repository (repository Settings). They compare the project's lockfiles with GitHub's list of known security problems, show matches on the repository's Security tab, and notify the maintainer as their GitHub notification settings say. Dependabot's automatic fix pull requests ("security updates") are off.
 
 ## Recurring chores
+
+### Renewing the GitHub token
+
+GitHub sends an email before a fine-grained token expires. Create a new one the same way (name it `weekly-checkin`, choose **Public repositories**, add no permissions), then replace the Keychain item with:
+
+```bash
+security add-generic-password -U -a "$USER" -s weekly-checkin-github -w
+```
 
 ### Answering a Dependabot alert
 

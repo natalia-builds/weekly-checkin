@@ -32,6 +32,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - `npm run check:refusals`, with the settings the agent uses: only the one tool was offered, no file was written, no command ran and a secret file was not read.
 - The same check with `Bash`, `Write` and `Read` offered on purpose: Claude tried all three, each was denied, and the file, command and secret checks passed. The secret file was outside the project folder.
 - The tool's code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
+- The runs above were made with the `gh` login. A run with the read-only GitHub token has not been verified, nor has GitHub's refusal of a write made with it.
 
 ## Who it's for and the problem it solves
 
@@ -76,8 +77,9 @@ Beyond these, nothing is committed.
 
 - **One repository.** Only the first entry in `repos.json` is read.
 - **No report yet.** The summary is printed in the terminal and not saved.
+- **Public repositories only.** The GitHub token cannot read a private one ([record](docs/decisions/github-access.md)).
 - **First 100 only.** Pull requests and milestones past the first 100 are not read.
-- **macOS only.** The API key is read from the macOS Keychain.
+- **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
 - **Cost is unmeasured.** The aim is well under $0.50 a run, with a hard cap at that figure.
 - **Run by hand.** A schedule is not planned until two reports in a row are accurate.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
@@ -104,14 +106,15 @@ It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or 
    security add-generic-password -a "$USER" -s weekly-checkin-anthropic -w
    ```
 
-5. Log the GitHub CLI in, if it is not already. The agent reads GitHub with this login:
+5. On github.com, go to Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token. Name it `weekly-checkin`, pick an expiry date, and under Repository access choose **Public repositories**. Add no permissions.
+6. Store the token in the Keychain. The command prompts for it, so it stays out of shell history:
 
    ```bash
-   gh auth login
+   security add-generic-password -a "$USER" -s weekly-checkin-github -w
    ```
 
-6. List the repositories in `repos.json`, each as `"owner/name"`.
-7. Run the agent:
+7. List the repositories in `repos.json`, each as `"owner/name"`.
+8. Run the agent:
 
    ```bash
    npm start
@@ -119,7 +122,7 @@ It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or 
 
 ### Your data and backups
 
-Nothing is saved yet: the output is printed in the terminal. The key stays in the Keychain. Reports will be saved in `reports/`, which Git ignores.
+Nothing is saved yet: the output is printed in the terminal. The key and the token stay in the Keychain. Reports will be saved in `reports/`, which Git ignores.
 
 ---
 
@@ -134,14 +137,14 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 | `npm install` | Installs the packages |
 | `npm test` | Runs the tests, which make no API calls |
 | `npm run build` | Checks the types and writes no files |
-| `npm start` | Runs the agent with the key from the Keychain (billed) |
+| `npm start` | Runs the agent with the key and token from the Keychain (billed) |
 | `npm run check:refusals` | Tests that the permission settings refuse writing, running and reading (two billed runs) |
 
 ### Where things live
 
 - `src/`: the agent code
 - `test/`: the tests
-- `scripts/start.sh`: reads the key and starts the run
+- `scripts/start.sh`: reads the key and the token, and starts the run
 - `repos.json`: the repositories the agent may read
 - `docs/`: the concept brief, decision records and operations notes
 - [CLAUDE.md](CLAUDE.md): the project's principles and working rules

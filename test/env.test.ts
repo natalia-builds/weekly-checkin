@@ -23,6 +23,17 @@ test("the server address, other credentials and provider switches are removed", 
   assert.deepEqual(result, { ANTHROPIC_API_KEY: "test-key" });
 });
 
+test("GitHub tokens are removed", () => {
+  const result = agentEnv({
+    ANTHROPIC_API_KEY: "test-key",
+    GH_TOKEN: "x",
+    GITHUB_TOKEN: "x",
+    GH_ENTERPRISE_TOKEN: "x",
+    GITHUB_ENTERPRISE_TOKEN: "x",
+  });
+  assert.deepEqual(result, { ANTHROPIC_API_KEY: "test-key" });
+});
+
 test("other variables are kept and the input is not changed", () => {
   const input = {
     ANTHROPIC_API_KEY: "test-key",
