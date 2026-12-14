@@ -83,8 +83,9 @@ The run stops unless it is using an API key, and has a spending cap of $0.50.
 Live progress for each stage is on the [milestones page](https://github.com/natalia-builds/weekly-checkin/milestones).
 
 1. **Done: a locked-down agent reading one repository** (finished December 2026, [milestone 1](https://github.com/natalia-builds/weekly-checkin/milestone/1?closed=1)). [A first agent run](https://github.com/natalia-builds/weekly-checkin/issues/1), [one tool for one repository](https://github.com/natalia-builds/weekly-checkin/issues/2) and [tested permissions](https://github.com/natalia-builds/weekly-checkin/issues/3).
-2. **Weekly report for all three repositories.** [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
+2. **Done: weekly report for all three repositories** (finished December 2026, [milestone 2](https://github.com/natalia-builds/weekly-checkin/milestone/2?closed=1)). [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
 3. **Reports checked against GitHub.** [Compare two weeks of reports](https://github.com/natalia-builds/weekly-checkin/issues/6), then [choose the model](https://github.com/natalia-builds/weekly-checkin/issues/7).
+4. **Weekly runs on a schedule.** [Decide how scheduled runs are started](https://github.com/natalia-builds/weekly-checkin/issues/12), once two reports in a row are accurate.
 
 Beyond these, nothing is committed.
 
@@ -96,7 +97,7 @@ Beyond these, nothing is committed.
 - **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
 - **Cost is measured twice.** Two report runs over the three repositories cost about $0.002 each. A run stops at $0.50.
-- **Run by hand.** A schedule is not planned until two reports in a row are accurate.
+- **Run by hand.** Scheduling is stage 4 of the Roadmap and waits until two reports in a row are accurate.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
 
 ---

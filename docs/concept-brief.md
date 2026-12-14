@@ -53,5 +53,6 @@ Progress for each stage is on the [milestones page](https://github.com/natalia-b
 1. **A locked-down agent reading one repository:** the agent loop, one tool and tested permissions, so safety is settled before the agent does more.
 2. **Weekly report for all three repositories:** the remaining tools, the saved report and its cost.
 3. **Reports checked against GitHub:** judge accuracy and choose the model before relying on it.
+4. **Weekly runs on a schedule:** decide how a run starts with nobody at the keyboard, once two reports in a row are accurate.
 
 Beyond these, nothing is committed.
