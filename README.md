@@ -63,7 +63,7 @@ The run prints:
 A successful run saves the report as `reports/YYYY-MM-DD.md`, named after the local date. A later run on the same day saves `YYYY-MM-DD-2.md`, then `-3`, and so on. A run that fails or reaches the spending cap saves no file. The report has:
 
 - a title with the date
-- one section for each repository, the one needing most attention first, starting with `Needs attention`, `Worth a look` or `Nothing to flag`
+- one section for each repository, starting with an urgency line that follows a fixed rule: `Needs attention` for a pull request open over 14 days or a stalled issue; otherwise `Worth a look` for a `CLAUDE.md` over 8,000 bytes or a missing README Roadmap, open milestone or `CLAUDE.md`; otherwise `Nothing to flag`. Sections are ordered by that urgency
 - the detail of the longest-stalled issue
 - a `## Run` section with the run time, the token counts and the cost
 
@@ -84,7 +84,7 @@ Live progress for each stage is on the [milestones page](https://github.com/nata
 
 1. **Done: a locked-down agent reading one repository** (finished December 2026, [milestone 1](https://github.com/natalia-builds/weekly-checkin/milestone/1?closed=1)). [A first agent run](https://github.com/natalia-builds/weekly-checkin/issues/1), [one tool for one repository](https://github.com/natalia-builds/weekly-checkin/issues/2) and [tested permissions](https://github.com/natalia-builds/weekly-checkin/issues/3).
 2. **Done: weekly report for all three repositories** (finished December 2026, [milestone 2](https://github.com/natalia-builds/weekly-checkin/milestone/2?closed=1)). [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
-3. **Reports checked against GitHub.** [Compare two weeks of reports](https://github.com/natalia-builds/weekly-checkin/issues/6), then [choose the model](https://github.com/natalia-builds/weekly-checkin/issues/7).
+3. **Reports checked against GitHub.** [A stated urgency rule](https://github.com/natalia-builds/weekly-checkin/issues/25), [compare two weeks of reports](https://github.com/natalia-builds/weekly-checkin/issues/6), then [choose the model](https://github.com/natalia-builds/weekly-checkin/issues/7).
 4. **Weekly runs on a schedule.** [Decide how scheduled runs are started](https://github.com/natalia-builds/weekly-checkin/issues/12), once two reports in a row are accurate.
 
 Beyond these, nothing is committed.
