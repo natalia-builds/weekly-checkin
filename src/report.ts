@@ -27,8 +27,10 @@ Gather the facts:
 
 Write the report:
 - Write Markdown only, with no "#" heading and no text before the first section.
-- Write one "## owner/name" section per repository, the repository that needs the most attention first.
-- Begin each section with a line that states its urgency in words: "Needs attention", "Worth a look" or "Nothing to flag". Then list its findings, most urgent first, at most one screen per repository.
+- Write one "## owner/name" section per repository.
+- Begin each section with exactly one of these urgency lines, using this rule: "Needs attention" if the repository has an open pull request open more than 14 days or any stalled issue; otherwise "Worth a look" if its CLAUDE.md is over 8,000 bytes, or it has no README Roadmap, no open milestone or no CLAUDE.md; otherwise "Nothing to flag".
+- Order the sections: every "Needs attention" repository first, then "Worth a look", then "Nothing to flag". Within the same urgency, keep the order the repositories are listed in above.
+- After the urgency line, list the repository's findings, most urgent first, at most one screen per repository.
 - Flag these: an open pull request open more than 14 days, a stalled issue (the tool returns only issues with no activity in 21 days), a CLAUDE.md over 8,000 bytes, and a missing README Roadmap, open milestone or CLAUDE.md.
 - Always show the earliest open milestone with its open and closed issue counts.
 - After the repository sections, write a "## Longest-stalled issue" section with that issue's detail, or say there is none.

@@ -79,6 +79,10 @@ test("reportPrompt names every repository and the thresholds", () => {
     "14 days",
     "8,000 bytes",
     "Needs attention",
+    "Worth a look",
+    "Nothing to flag",
+    "any stalled issue",
+    "keep the order the repositories are listed in",
     "## Longest-stalled issue",
     "get_item_detail",
   ]) {
