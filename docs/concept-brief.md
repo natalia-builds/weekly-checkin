@@ -41,10 +41,11 @@ Across several side projects, stale pull requests drift from `main`, work stops 
 
 - **Agent design:** one Agent SDK session with three custom read-only tools; the script writes the report. ([record](decisions/agent-design.md))
 - **GitHub access:** a fine-grained token with read-only access to public repositories, instead of the `gh` login. ([record](decisions/github-access.md))
+- **Model:** Claude Haiku 5.5, which passed every accuracy check at about a fourteenth of the cost of Claude Sonnet 5.6. ([record](decisions/model.md))
 
 ## Open questions
 
-- Is Claude Haiku 5.5 good enough, or is Sonnet 5.5 worth its higher price? ([Issue #7](https://github.com/natalia-builds/weekly-checkin/issues/7))
+None.
 
 ## Roadmap
 
