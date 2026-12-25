@@ -23,6 +23,8 @@ A read-only agent that writes a weekly report on three repositories. Why and wha
 - `npm run build`: type check only
 - `npm start`: one billed run, with the key read from the macOS Keychain by `scripts/start.sh`
 - `npm run start:scheduled`: the same billed run unattended, with a log in `logs/scheduled-run.log` and a Mac notification
+- `npm run schedule:on`: loads a `launchd` job that makes the unattended run, billed, every Saturday at 11:00 AM. Run it only from the main project folder, because the job uses the folder it was run in.
+- `npm run schedule:off`: removes that job
 - `npm run check:refusals`: two billed runs that test the refusals. Run it after any change to tools or permissions.
 
 ## Accessibility

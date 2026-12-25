@@ -51,7 +51,23 @@ Nothing is published. Changes reach `main` through pull requests. A ruleset on `
 
 ## Scheduled jobs
 
-Not yet.
+One `launchd` job (the scheduler built into macOS) makes the unattended run on Saturdays at 11:00 AM local time ([record](decisions/scheduling.md)). Each run is billed. To turn it on, from the project folder:
+
+```bash
+npm run schedule:on
+```
+
+To turn it off:
+
+```bash
+npm run schedule:off
+```
+
+- The job file is `~/Library/LaunchAgents/com.weekly-checkin.report.plist`. It holds no key or token. macOS loads the job again at each login until the schedule is turned off.
+- The run's output is in `logs/scheduled-run.log` in the project folder. A failure from before that log can be written goes to `logs/launchd.log`.
+- A run missed while the Mac was asleep starts at the next wake. A Mac that is shut down or logged out at the set time may skip that week.
+- The job uses the project folder as it is at that moment, including its branch and any uncommitted changes.
+- `schedule:on` has to be run again if the project folder, `node` or `gh` moves.
 
 ## Outside accounts and secrets
 
