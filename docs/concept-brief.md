@@ -35,13 +35,14 @@ Across several side projects, stale pull requests drift from `main`, work stops 
 | `CLAUDE.md` size | Over about 8 KB | A long file should be split |
 | Project basics | No README Roadmap, open milestone or `CLAUDE.md` | Planning needs all three |
 
-- **Not in scope:** changing anything on GitHub, and scheduled runs until two reports in a row are accurate.
+- **Not in scope:** changing anything on GitHub.
 
 ## Decisions
 
 - **Agent design:** one Agent SDK session with three custom read-only tools; the script writes the report. ([record](decisions/agent-design.md))
 - **GitHub access:** a fine-grained token with read-only access to public repositories, instead of the `gh` login. ([record](decisions/github-access.md))
 - **Model:** Claude Haiku 5.5, which passed every accuracy check at about a fourteenth of the cost of Claude Sonnet 5.6. ([record](decisions/model.md))
+- **Scheduling:** a `launchd` job on the Mac, Saturdays at 11:00 AM, with a notification after every run. ([record](decisions/scheduling.md))
 
 ## Open questions
 
@@ -54,6 +55,6 @@ Progress for each stage is on the [milestones page](https://github.com/natalia-b
 1. **A locked-down agent reading one repository:** the agent loop, one tool and tested permissions, so safety is settled before the agent does more.
 2. **Weekly report for all three repositories:** the remaining tools, the saved report and its cost.
 3. **Reports checked against GitHub:** judge accuracy and choose the model before relying on it.
-4. **Weekly runs on a schedule:** decide how a run starts with nobody at the keyboard, once two reports in a row are accurate.
+4. **Weekly runs on a schedule:** a report every Saturday with nobody at the keyboard, now that two reports in a row were accurate.
 
 Beyond these, nothing is committed.
