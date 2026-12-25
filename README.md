@@ -29,6 +29,8 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - CI runs the tests and the type check on macOS with Node 24 and 26 for every pull request, and both checks are required before merging.
 - With no stored key, `npm start` explains how to add one and stops.
 - Report saving, with a stand-in for the Agent SDK and so no API call: a successful run saved a report, a second one the same day saved `-2.md`, a run that hit the budget cap or had a rejected key saved nothing, and when the folder could not be created the reply was printed and the run failed.
+- Two weekly reports in a row, made on 13 and 24 December 2026 with the same code, matched GitHub on every check: open pull requests, earliest open milestones, stalled issues, `CLAUDE.md` sizes, README Roadmaps, urgency lines, section order and the longest-stalled issue ([results](https://github.com/natalia-builds/weekly-checkin/issues/6)).
+- For the two runs of 24 December 2026, the token totals saved in the reports matched the Claude Console's Usage page for both models used. The split between input and cached tokens, and the cost in dollars, were not compared.
 - Two runs with a real API key on the same day saved `YYYY-MM-DD.md` and `YYYY-MM-DD-2.md`. Each had the title, one section per repository starting with its urgency in words, the longest-stalled issue and the `## Run` section, and the second run left the first report unchanged. The open pull requests, earliest open milestones, `CLAUDE.md` sizes and stalled issues in the first report matched GitHub.
 - A run with a real API key, made before reports were added, read all three repositories and the detail of one issue. Its reply matched GitHub for open pull requests (there were none), the earliest open milestones, the `CLAUDE.md` sizes, the README Roadmaps and the stalled issues.
 - The issue detail code, called directly on four issues with comments, returned the same last comment authors and dates as GitHub, with long comments cut. Called directly on a closed pull request, it reported the kind as a pull request. A full run has not read a pull request's detail.
@@ -36,7 +38,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - `npm run check:refusals`, with the settings the agent uses: only the three tools were offered, no file was written, no command ran and a secret file was not read.
 - The same check with `Bash`, `Write` and `Read` offered on purpose: Claude tried all three, each was denied, and the file, command and secret checks passed. The secret file was outside the project folder.
 - `npm run check:refusals` also checks that a planted auto-memory note does not reach the agent. The check failed in both runs before auto-memory was turned off, and passed in both after. A report run after the fix mentioned no memory or notes.
-- The repository snapshot code, called directly, read a repository with one open pull request correctly. A full run on a repository with open pull requests has not been made.
+- The repository snapshot code, called directly, read a repository with one open pull request correctly. A full run also listed a pull request opened the same day correctly. No full run has met a pull request open more than 14 days.
 - GitHub refused a write made with the read-only token (HTTP 403).
 - With no matching Keychain item for the token, the start script explains how to create one and stops.
 
@@ -84,20 +86,20 @@ Live progress for each stage is on the [milestones page](https://github.com/nata
 
 1. **Done: a locked-down agent reading one repository** (finished December 2026, [milestone 1](https://github.com/natalia-builds/weekly-checkin/milestone/1?closed=1)). [A first agent run](https://github.com/natalia-builds/weekly-checkin/issues/1), [one tool for one repository](https://github.com/natalia-builds/weekly-checkin/issues/2) and [tested permissions](https://github.com/natalia-builds/weekly-checkin/issues/3).
 2. **Done: weekly report for all three repositories** (finished December 2026, [milestone 2](https://github.com/natalia-builds/weekly-checkin/milestone/2?closed=1)). [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
-3. **Reports checked against GitHub.** [A stated urgency rule](https://github.com/natalia-builds/weekly-checkin/issues/25), [compare two weeks of reports](https://github.com/natalia-builds/weekly-checkin/issues/6), then [choose the model](https://github.com/natalia-builds/weekly-checkin/issues/7).
-4. **Weekly runs on a schedule.** [Decide how scheduled runs are started](https://github.com/natalia-builds/weekly-checkin/issues/12), once two reports in a row are accurate.
+3. **Done: reports checked against GitHub** (finished December 2026, [milestone 3](https://github.com/natalia-builds/weekly-checkin/milestone/3?closed=1)). [A stated urgency rule](https://github.com/natalia-builds/weekly-checkin/issues/25), [two weeks of reports compared with GitHub](https://github.com/natalia-builds/weekly-checkin/issues/6) and [the choice of model](https://github.com/natalia-builds/weekly-checkin/issues/7) ([record](docs/decisions/model.md)).
+4. **Weekly runs on a schedule.** [Decide how scheduled runs are started](https://github.com/natalia-builds/weekly-checkin/issues/12). This stage waited until two reports in a row were accurate.
 
 Beyond these, nothing is committed.
 
 ## Limitations and known gaps
 
-- **Reports checked once.** One saved report has been compared with GitHub. The two weeks of checks in [#6](https://github.com/natalia-builds/weekly-checkin/issues/6) have not been made.
+- **Reports checked for two weeks only.** The reports of 13 and 24 December 2026 were compared with GitHub ([#6](https://github.com/natalia-builds/weekly-checkin/issues/6)). Later reports are not checked automatically, and no checked report covered a pull request open more than 14 days.
 - **Public repositories only.** The GitHub token cannot read a private one ([record](docs/decisions/github-access.md)).
 - **First 100 only.** Pull requests and milestones past the first 100 are not read. Only the first 100 open issues and pull requests per repository are checked for stalled issues.
 - **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
-- **Cost is measured twice.** Two report runs over the three repositories cost about $0.002 each. A run stops at $0.50.
-- **Run by hand.** Scheduling is stage 4 of the Roadmap and waits until two reports in a row are accurate.
+- **Cost is measured on a few runs.** Three report runs over the three repositories in December 2026 cost between $0.0015 and $0.0021 each. A run stops at $0.50.
+- **Run by hand.** Scheduling is stage 4 of the Roadmap and has not been built.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
 
 ---
