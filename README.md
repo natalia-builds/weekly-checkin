@@ -41,7 +41,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The repository snapshot code, called directly, read a repository with one open pull request correctly. A full run also listed a pull request opened the same day correctly. No full run has met a pull request open more than 14 days.
 - GitHub refused a write made with the read-only token (HTTP 403).
 - With no matching Keychain item for the token, the start script explains how to create one and stops.
-- The unattended run's decisions (waiting for the internet, the folder warning, success or failure, and the notification's arguments) have automated tests. Its entry file was run in a temporary copy with a stand-in start script and notifier, and so with no API call. It has not been run with the real start script, and no real notification has been shown.
+- The unattended run's decisions (waiting for the internet, the folder warning, success or failure, and the notification's arguments) have automated tests. Started by hand on 24 December 2026, it saved a report, wrote the log and showed the "ready" notification. With Wi-Fi off, it stopped after about 5 minutes with the "failed" notification, without starting the agent. The 15-minute limit was tested only with a stand-in start script and a shorter time. A run started by `launchd` has not been tested.
 
 ## Who it's for and the problem it solves
 
