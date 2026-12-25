@@ -8,6 +8,8 @@
   "scripts": {
     "start": "sh scripts/start.sh",
     "start:scheduled": "node src/scheduled-run.ts",
+    "schedule:on": "node src/schedule-command.ts on",
+    "schedule:off": "node src/schedule-command.ts off",
     "check:refusals": "sh scripts/start.sh check-refusals",
     "build": "tsc",
     "test": "node --test \"test/*.test.ts\""

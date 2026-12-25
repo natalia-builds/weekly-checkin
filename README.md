@@ -42,6 +42,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - GitHub refused a write made with the read-only token (HTTP 403).
 - With no matching Keychain item for the token, the start script explains how to create one and stops.
 - The unattended run's decisions (waiting for the internet, the folder warning, success or failure, and the notification's arguments) have automated tests. Started by hand on 24 December 2026, it saved a report, wrote the log and showed the "ready" notification. With Wi-Fi off, it stopped after about 5 minutes with the "failed" notification, without starting the agent. The 15-minute limit was tested only with a stand-in start script and a shorter time. A run started by `launchd` has not been tested.
+- The two schedule commands: what they write in the job file has automated tests, and macOS's `plutil` accepts the file. The command was tried in a copy of the project with a temporary home folder and a stand-in for `launchctl`. No job has been loaded on a real Mac.
 
 ## Who it's for and the problem it solves
 
@@ -79,7 +80,7 @@ The run stops unless it is using an API key, and has a spending cap of $0.50.
 - **Weekly check-in ready**, with where the report was saved.
 - **Weekly check-in failed**, pointing to the log.
 
-The notification and the log also say when the project folder was not on `main` or had uncommitted changes. Nothing starts this command on a schedule yet.
+The notification and the log also say when the project folder was not on `main` or had uncommitted changes. `npm run schedule:on` adds a macOS `launchd` job that starts it on Saturdays at 11:00 AM local time, and `npm run schedule:off` removes the job ([details](docs/operations.md#scheduled-jobs)).
 
 ## Design decisions and tradeoffs
 
@@ -107,7 +108,7 @@ Beyond these, nothing is committed.
 - **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
 - **Cost is measured on a few runs.** Three report runs over the three repositories in December 2026 cost between $0.0015 and $0.0021 each. A run stops at $0.50.
-- **Started by hand.** The unattended run exists, but the weekly schedule is stage 4 of the Roadmap and has not been built.
+- **Schedule not tested on a real Mac.** No run started by `launchd` has been tested, and neither has turning the job on or off with the real `launchctl`, catching up after sleep, or a notification shown from the job. A Mac that is shut down or logged out on Saturday at 11:00 AM may skip that week.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
 
 ---
@@ -146,6 +147,18 @@ It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or 
    npm start
    ```
 
+9. Optional: to have the report made every Saturday at 11:00 AM, turn the schedule on. Each run is billed.
+
+   ```bash
+   npm run schedule:on
+   ```
+
+   To turn it off:
+
+   ```bash
+   npm run schedule:off
+   ```
+
 ### Your data and backups
 
 Reports are saved in `reports/`, which Git ignores. A report is never overwritten, and the project makes no backup of them. The log of unattended runs, `logs/scheduled-run.log`, holds the report's text too. Git ignores it, and it grows until it is deleted. The key and the token stay in the Keychain.
@@ -165,6 +178,8 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 | `npm run build` | Checks the types and writes no files |
 | `npm start` | Runs the agent with the key and token from the Keychain (billed) |
 | `npm run start:scheduled` | Runs the agent unattended, with a log and a notification (billed) |
+| `npm run schedule:on` | Turns on the weekly run, Saturdays at 11:00 AM (each run is billed) |
+| `npm run schedule:off` | Turns the weekly run off |
 | `npm run check:refusals` | Tests that the permission settings refuse writing, running and reading (two billed runs) |
 
 ### Where things live
