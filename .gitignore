@@ -13,6 +13,8 @@ dist/
 
 # Logs and backups
 *.log
+# Logs of scheduled runs hold the report's text
+logs/
 data/
 backup*.json
 

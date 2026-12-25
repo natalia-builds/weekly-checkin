@@ -29,6 +29,17 @@ npm start
 `npm start` reads the API key and the GitHub token from the Keychain and sets `ANTHROPIC_API_KEY` and `GH_TOKEN` for that run only. The run is billed, stops unless it is using that key, and is capped at $0.50. It reads GitHub through `gh` with the read-only token, using GET requests only. `npm test` and `npm run build` make no API calls.
 
 ```bash
+npm run start:scheduled
+```
+
+This makes the same billed run for when nobody is watching. It waits up to about 5 minutes for an internet connection, stops a run after 15 minutes and does not retry a failed one. The output goes to `logs/scheduled-run.log` in the project folder, not to the terminal. The log holds the report's text, so it is never committed. A Mac notification then says one of two things:
+
+- **Weekly check-in ready:** the path of the saved report.
+- **Weekly check-in failed:** `Details are in logs/scheduled-run.log.`
+
+Either one ends with a warning if the project folder was not on a clean `main`.
+
+```bash
 npm run check:refusals
 ```
 

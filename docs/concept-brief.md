@@ -13,7 +13,7 @@ Across several side projects, stale pull requests drift from `main`, work stops 
 ## Who it's for
 
 - A person building side projects in short sessions, who needs to see quickly what to pick up.
-- Not for teams: there are no accounts, notifications or shared dashboards.
+- Not for teams: there are no accounts, messages to other people or shared dashboards.
 
 ## Principles
 
