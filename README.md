@@ -41,6 +41,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The repository snapshot code, called directly, read a repository with one open pull request correctly. A full run also listed a pull request opened the same day correctly. No full run has met a pull request open more than 14 days.
 - GitHub refused a write made with the read-only token (HTTP 403).
 - With no matching Keychain item for the token, the start script explains how to create one and stops.
+- The unattended run's decisions (waiting for the internet, the folder warning, success or failure, and the notification's arguments) have automated tests. Its entry file was run in a temporary copy with a stand-in start script and notifier, and so with no API call. It has not been run with the real start script, and no real notification has been shown.
 
 ## Who it's for and the problem it solves
 
@@ -73,6 +74,13 @@ The script adds the title and the `## Run` section. Claude writes the rest, and 
 
 The run stops unless it is using an API key, and has a spending cap of $0.50.
 
+`npm run start:scheduled` makes the same run for when nobody is watching. It waits up to about 5 minutes for an internet connection, and without one fails before anything is billed. It stops a run after 15 minutes, adds the run's output to `logs/scheduled-run.log`, which Git ignores, and shows a Mac notification:
+
+- **Weekly check-in ready**, with where the report was saved.
+- **Weekly check-in failed**, pointing to the log.
+
+The notification and the log also say when the project folder was not on `main` or had uncommitted changes. Nothing starts this command on a schedule yet.
+
 ## Design decisions and tradeoffs
 
 - **Plain code gathers the facts and Claude decides what matters.** This keeps runs cheap, predictable and easier to debug. The tradeoff is that Claude can only ask the questions its tools were built for ([record](docs/decisions/agent-design.md)).
@@ -87,7 +95,7 @@ Live progress for each stage is on the [milestones page](https://github.com/nata
 1. **Done: a locked-down agent reading one repository** (finished December 2026, [milestone 1](https://github.com/natalia-builds/weekly-checkin/milestone/1?closed=1)). [A first agent run](https://github.com/natalia-builds/weekly-checkin/issues/1), [one tool for one repository](https://github.com/natalia-builds/weekly-checkin/issues/2) and [tested permissions](https://github.com/natalia-builds/weekly-checkin/issues/3).
 2. **Done: weekly report for all three repositories** (finished December 2026, [milestone 2](https://github.com/natalia-builds/weekly-checkin/milestone/2?closed=1)). [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
 3. **Done: reports checked against GitHub** (finished December 2026, [milestone 3](https://github.com/natalia-builds/weekly-checkin/milestone/3?closed=1)). [A stated urgency rule](https://github.com/natalia-builds/weekly-checkin/issues/25), [two weeks of reports compared with GitHub](https://github.com/natalia-builds/weekly-checkin/issues/6) and [the choice of model](https://github.com/natalia-builds/weekly-checkin/issues/7) ([record](docs/decisions/model.md)).
-4. **Weekly runs on a schedule.** [Decide how scheduled runs are started](https://github.com/natalia-builds/weekly-checkin/issues/12). This stage waited until two reports in a row were accurate.
+4. **Weekly runs on a schedule.** [Decide how scheduled runs are started](https://github.com/natalia-builds/weekly-checkin/issues/12) ([record](docs/decisions/scheduling.md)), [an unattended run with a log and a notification](https://github.com/natalia-builds/weekly-checkin/issues/29), then [turning the schedule on and off](https://github.com/natalia-builds/weekly-checkin/issues/30). This stage waited until two reports in a row were accurate.
 
 Beyond these, nothing is committed.
 
@@ -99,7 +107,7 @@ Beyond these, nothing is committed.
 - **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
 - **Cost is measured on a few runs.** Three report runs over the three repositories in December 2026 cost between $0.0015 and $0.0021 each. A run stops at $0.50.
-- **Run by hand.** Scheduling is stage 4 of the Roadmap and has not been built.
+- **Started by hand.** The unattended run exists, but the weekly schedule is stage 4 of the Roadmap and has not been built.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
 
 ---
@@ -140,7 +148,7 @@ It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or 
 
 ### Your data and backups
 
-Reports are saved in `reports/`, which Git ignores. A report is never overwritten, and the project makes no backup of them. The key and the token stay in the Keychain.
+Reports are saved in `reports/`, which Git ignores. A report is never overwritten, and the project makes no backup of them. The log of unattended runs, `logs/scheduled-run.log`, holds the report's text too. Git ignores it, and it grows until it is deleted. The key and the token stay in the Keychain.
 
 ---
 
@@ -156,6 +164,7 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 | `npm test` | Runs the tests, which make no API calls |
 | `npm run build` | Checks the types and writes no files |
 | `npm start` | Runs the agent with the key and token from the Keychain (billed) |
+| `npm run start:scheduled` | Runs the agent unattended, with a log and a notification (billed) |
 | `npm run check:refusals` | Tests that the permission settings refuse writing, running and reading (two billed runs) |
 
 ### Where things live
@@ -165,6 +174,7 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 - `.github/workflows/ci.yml`: the checks GitHub runs on pull requests and on `main`
 - `reports/`: the saved reports, created by the first run and ignored by Git
 - `scripts/start.sh`: reads the key and the token, and starts the run
+- `logs/`: the log of unattended runs, created by the first one and ignored by Git
 - `repos.json`: the repositories the agent may read
 - `docs/`: the concept brief, decision records and operations notes
 - [CLAUDE.md](CLAUDE.md): the project's principles and working rules

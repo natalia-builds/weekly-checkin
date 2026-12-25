@@ -9,7 +9,7 @@ A read-only agent that writes a weekly report on three repositories. Why and wha
 - Built-in tools stay blocked. A new capability is one new tool, added deliberately, with the refusals re-tested.
 - Tools return trimmed summaries, not raw API output.
 - Every run has a budget cap and records its cost.
-- Never commit API keys or `reports/`. Set `ANTHROPIC_API_KEY` only for the agent's run, not in a shell profile.
+- Never commit API keys, `reports/` or `logs/`. Set `ANTHROPIC_API_KEY` only for the agent's run, not in a shell profile.
 
 ## Where things live
 
@@ -22,6 +22,7 @@ A read-only agent that writes a weekly report on three repositories. Why and wha
 - `npm test`: tests, no API calls
 - `npm run build`: type check only
 - `npm start`: one billed run, with the key read from the macOS Keychain by `scripts/start.sh`
+- `npm run start:scheduled`: the same billed run unattended, with a log in `logs/scheduled-run.log` and a Mac notification
 - `npm run check:refusals`: two billed runs that test the refusals. Run it after any change to tools or permissions.
 
 ## Accessibility

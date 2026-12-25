@@ -7,6 +7,7 @@
   },
   "scripts": {
     "start": "sh scripts/start.sh",
+    "start:scheduled": "node src/scheduled-run.ts",
     "check:refusals": "sh scripts/start.sh check-refusals",
     "build": "tsc",
     "test": "node --test \"test/*.test.ts\""
