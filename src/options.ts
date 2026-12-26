@@ -2,7 +2,7 @@
 // check-refusals.ts tests the same ones the agent uses.
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
 import { agentEnv } from "./env.ts";
-import { makeGithubServer } from "./tools.ts";
+import { makeGithubServer, type ResultListener } from "./tools.ts";
 
 export const ALLOWED_TOOLS = [
   "mcp__github__get_repo_snapshot",
@@ -24,11 +24,11 @@ export const BLOCKED_TOOLS = [
   "Agent",
 ];
 
-export function agentOptions(repos: string[], env: NodeJS.ProcessEnv): Options {
+export function agentOptions(repos: string[], env: NodeJS.ProcessEnv, onResult?: ResultListener): Options {
   return {
     model: "claude-haiku-5-5",
     tools: [], // no built-in tools
-    mcpServers: { github: makeGithubServer(repos) },
+    mcpServers: { github: makeGithubServer(repos, onResult) },
     strictMcpConfig: true, // no MCP servers from settings or plugins
     allowedTools: ALLOWED_TOOLS,
     disallowedTools: BLOCKED_TOOLS,

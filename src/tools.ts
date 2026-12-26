@@ -2,14 +2,24 @@
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { checkRepo } from "./config.ts";
+import type { Snapshot, Stalled } from "./facts.ts";
 import { getItemDetail, getStalledIssues } from "./issues.ts";
 import { getRepoSnapshot } from "./snapshot.ts";
 
+/** Told what a tool read, so that the script can keep the facts of a run. */
+export type ResultListener = (repo: string, result: Snapshot | Stalled) => void;
+
 /** Every tool goes through here, so that none can skip the repos.json check. */
-export async function guarded(allowed: string[], repo: string, work: () => Promise<unknown>) {
+export async function guarded<T>(
+  allowed: string[],
+  repo: string,
+  work: () => Promise<T>,
+  onSuccess?: (repo: string, result: T) => void,
+) {
   try {
     checkRepo(repo, allowed);
     const result = await work();
+    onSuccess?.(repo, result);
     return { content: [{ type: "text" as const, text: JSON.stringify(result) }] };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -17,19 +27,19 @@ export async function guarded(allowed: string[], repo: string, work: () => Promi
   }
 }
 
-export function makeGithubServer(allowed: string[]) {
+export function makeGithubServer(allowed: string[], onResult?: ResultListener) {
   const repoSchema = z.string().describe("owner/name, from the list in the prompt");
   const getRepoSnapshotTool = tool(
     "get_repo_snapshot",
     "Read-only summary of one GitHub repository: open pull requests with age in days, the earliest open milestone with issue counts, CLAUDE.md size in bytes, and whether the README has a Roadmap heading.",
     { repo: repoSchema },
-    ({ repo }) => guarded(allowed, repo, () => getRepoSnapshot(repo, new Date())),
+    ({ repo }) => guarded(allowed, repo, () => getRepoSnapshot(repo, new Date()), onResult),
   );
   const getStalledIssuesTool = tool(
     "get_stalled_issues",
     "Read-only list of open issues in one GitHub repository with no activity in the last 21 days, least recently updated first, with labels, days since the last update and the comment count. Pull requests are not included.",
     { repo: repoSchema },
-    ({ repo }) => guarded(allowed, repo, () => getStalledIssues(repo, new Date())),
+    ({ repo }) => guarded(allowed, repo, () => getStalledIssues(repo, new Date()), onResult),
   );
   const getItemDetailTool = tool(
     "get_item_detail",

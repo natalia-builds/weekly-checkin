@@ -21,7 +21,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked.
+**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked. The notification that says what is new has not been tested with a real run.
 
 **What has been tested:**
 
@@ -44,6 +44,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The unattended run's decisions (waiting for the internet, the folder warning, success or failure, and the notification's arguments) have automated tests. Started by hand on 24 December 2026, it saved a report, wrote the log and showed the "ready" notification. With Wi-Fi off, it stopped after about 5 minutes with the "failed" notification, without starting the agent. The 15-minute limit was tested only with a stand-in start script and a shorter time.
 - The two schedule commands: what they write in the job file has automated tests, and macOS's `plutil` accepts the file. The command was tried in a copy of the project with a temporary home folder and a stand-in for `launchctl`. On a real Mac, `schedule:on` loaded the job, `schedule:off` removed the job and its file, and `schedule:on` put them back.
 - Runs started by `launchd`: one started on request on 24 December 2026, and the first scheduled one, on Saturday 26 December 2026. Both saved a report and showed the "ready" notification. The scheduled run started at 11:00:06 AM, when the Mac, asleep on mains power, woke briefly in the background. The Mac had been restarted the day before.
+- What is new: the flags, the comparison with the last scheduled run and the notification's sentences have automated tests. The unattended run was also tried in a copy of the project with stand-ins for the start script and the notification, and the two tools with a stand-in for `gh`. It has not been tested with a real run, `npm run check:refusals` has not been run since the code around the tools changed, and how much of a long notification macOS shows has not been checked. The runs listed above were made before this change.
 
 ## Who it's for and the problem it solves
 
@@ -65,7 +66,7 @@ The run prints:
 - token counts for each model and the cost of the run in US dollars
 - where the report was saved
 
-A successful run saves the report as `reports/YYYY-MM-DD.md`, named after the local date. A later run on the same day saves `YYYY-MM-DD-2.md`, then `-3`, and so on. A run that fails or reaches the spending cap saves no file. The report has:
+A successful run saves the report as `reports/YYYY-MM-DD.md`, named after the local date. A later run on the same day saves `YYYY-MM-DD-2.md`, then `-3`, and so on. A run that fails or reaches the spending cap saves no file. Beside each report, the facts that `get_repo_snapshot` and `get_stalled_issues` returned are saved with the same name, ending `.json` (`YYYY-MM-DD.json`). If only that file cannot be saved, the error is printed and the report is kept. The report has:
 
 - a title with the date
 - one section for each repository, starting with an urgency line that follows a fixed rule: `Needs attention` for a pull request open over 14 days or a stalled issue; otherwise `Worth a look` for a `CLAUDE.md` over 8,000 bytes or a missing README Roadmap, open milestone or `CLAUDE.md`; otherwise `Nothing to flag`. Sections are ordered by that urgency
@@ -78,8 +79,15 @@ The run stops unless it is using an API key, and has a spending cap of $0.50.
 
 `npm run start:scheduled` makes the same run for when nobody is watching. It waits up to about 5 minutes for an internet connection, and without one fails before anything is billed. It stops a run after 15 minutes, adds the run's output to `logs/scheduled-run.log`, which Git ignores, and shows a Mac notification:
 
-- **Weekly check-in ready**, with where the report was saved.
+- **Weekly check-in ready**, with what is new, how many repositories need attention and where the report was saved.
 - **Weekly check-in failed**, pointing to the log.
+
+For example: `New: #12 Fix the export is stalled, and 2 more. 1 of 3 repositories need attention. Saved as reports/2027-01-09.md.`
+
+- **What is new** is worked out by the script from the saved facts, not from Claude's wording. It covers a pull request open more than 14 days, a stalled issue, a `CLAUDE.md` over 8,000 bytes and a missing `CLAUDE.md`, README Roadmap or open milestone. The first of these in that order is named and the rest are counted. In a week with nothing new it says `Nothing new.`
+- **Compared with** the last successful scheduled run, whose list of flagged items is kept in `data/last-scheduled.json`. A run made by hand with `npm start` does not count. The first run has nothing to compare with, and says so.
+- **A repository that needs attention** has a pull request open more than 14 days or a stalled issue. A repository whose facts were not all read is named after `Could not fully check`.
+- **If the facts or the list cannot be read,** the notification says `Could not work out what is new.` and the log gives the reason.
 
 The notification and the log also say when the project folder was not on `main` or had uncommitted changes. `npm run schedule:on` adds a macOS `launchd` job that starts it on Saturdays at 11:00 AM local time, and `npm run schedule:off` removes the job ([details](docs/operations.md#scheduled-jobs)).
 
@@ -163,7 +171,7 @@ It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or 
 
 ### Your data and backups
 
-Reports are saved in `reports/`, which Git ignores. A report is never overwritten, and the project makes no backup of them. The log of unattended runs, `logs/scheduled-run.log`, holds the report's text too. Git ignores it, and it grows until it is deleted. The key and the token stay in the Keychain.
+Reports are saved in `reports/`, which Git ignores. A report is never overwritten, and the project makes no backup of them. The `.json` files beside the reports hold the facts of each run, including issue and pull request titles. `data/last-scheduled.json` lists what was flagged at the last scheduled run, and Git ignores `data/` too. The log of unattended runs, `logs/scheduled-run.log`, holds the report's text too. Git ignores it, and it grows until it is deleted. The key and the token stay in the Keychain.
 
 ---
 
@@ -189,7 +197,8 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 - `src/`: the agent code
 - `test/`: the tests
 - `.github/workflows/ci.yml`: the checks GitHub runs on pull requests and on `main`
-- `reports/`: the saved reports, created by the first run and ignored by Git
+- `reports/`: the saved reports and their facts, created by the first run and ignored by Git
+- `data/`: what was flagged at the last scheduled run, ignored by Git
 - `scripts/start.sh`: reads the key and the token, and starts the run
 - `logs/`: the log of unattended runs, created by the first one and ignored by Git
 - `repos.json`: the repositories the agent may read

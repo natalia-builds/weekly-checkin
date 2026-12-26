@@ -1,13 +1,27 @@
 // One unattended run: waits for the internet, starts scripts/start.sh, writes
-// logs/scheduled-run.log and shows a Mac notification with the result.
+// logs/scheduled-run.log and shows a Mac notification with the result and what
+// is new since the last one.
 import { execFile, execFileSync, spawn } from "node:child_process";
-import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync, statSync } from "node:fs";
+import {
+  appendFileSync,
+  closeSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
-import { folderWarning, notificationArgs, outcome, waitForInternet } from "./unattended.ts";
+import { loadRepos } from "./config.ts";
+import { factsPath } from "./facts.ts";
+import { buildAlert, folderWarning, notificationArgs, outcome, savedPath, waitForInternet } from "./unattended.ts";
 
 const LOG = "logs/scheduled-run.log";
+/** What was flagged at the last successful scheduled run. */
+const KEYS = "data/last-scheduled.json";
 const RUN_TIMEOUT_MS = 15 * 60 * 1000;
 
 function log(line: string): void {
@@ -54,6 +68,27 @@ async function notify(title: string, body: string): Promise<void> {
   }
 }
 
+/** Null when there is no file yet. Any other problem is thrown. */
+function readKeys(): string | null {
+  try {
+    return readFileSync(KEYS, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+/** Written beside the file and renamed over it, so it is never left half written. */
+function saveKeys(keys: string[]): void {
+  try {
+    mkdirSync("data", { recursive: true });
+    writeFileSync(`${KEYS}.tmp`, `${JSON.stringify(keys, null, 2)}\n`);
+    renameSync(`${KEYS}.tmp`, KEYS);
+  } catch (error) {
+    log(`Could not save ${KEYS}: ${error instanceof Error ? error.message : error}`);
+  }
+}
+
 /** Logs the result and shows it. */
 async function report(result: ReturnType<typeof outcome>): Promise<void> {
   log(`${result.title}: ${result.body}`);
@@ -77,7 +112,20 @@ try {
 
   if (await waitForInternet(reachGitHub, sleep)) {
     const { exitCode, output } = await startAgent();
-    await report(outcome(exitCode, output, warning));
+    const path = savedPath(exitCode, output);
+    // A failed run changes nothing in data/.
+    const news =
+      path === null
+        ? null
+        : buildAlert({
+            readRepos: loadRepos,
+            readFacts: () => readFileSync(factsPath(path), "utf8"),
+            readKeys,
+            log,
+          });
+    await report(outcome(exitCode, output, warning, news?.alert));
+    // After the notification, so that a run stopped in between repeats the news.
+    if (news?.keys) saveKeys(news.keys);
   } else {
     log("No internet connection after 10 tries.");
     await report(outcome(1, "", warning));

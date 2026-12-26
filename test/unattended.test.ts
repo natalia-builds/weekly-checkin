@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { folderWarning, notificationArgs, outcome, waitForInternet } from "../src/unattended.ts";
+import type { Facts } from "../src/facts.ts";
+import {
+  buildAlert,
+  folderWarning,
+  notificationArgs,
+  outcome,
+  savedPath,
+  waitForInternet,
+} from "../src/unattended.ts";
 
 /** A check that fails until try number `succeedsOn`, and a record of the waits. */
 function fakeNetwork(succeedsOn: number) {
@@ -68,21 +76,15 @@ test("a detached HEAD, which has no branch name, is described", () => {
   assert.equal(folderWarning("", ""), "The project folder was not on a branch.");
 });
 
-test("success gives the saved path", () => {
-  const output = "model: m\nsaved: reports/2026-12-26.md\ntotal_cost_usd: 0.002\n";
-  assert.deepEqual(outcome(0, output, null), {
-    ok: true,
-    title: "Weekly check-in ready",
-    body: "reports/2026-12-26.md",
-  });
-});
+const ALERT = "Nothing new. 0 of 3 repositories need attention.";
 
 test("the last saved line wins over one quoted in the reply", () => {
   const output = "reply: text\nsaved: not-the-file\nsaved: reports/2026-12-26.md\n";
-  assert.equal(outcome(0, output, null).body, "reports/2026-12-26.md");
+  assert.equal(savedPath(0, output), "reports/2026-12-26.md");
 });
 
 test("exit code 0 with no saved line is a failure", () => {
+  assert.equal(savedPath(0, "reply: the report was saved: no\n"), null);
   assert.deepEqual(outcome(0, "reply: the report was saved: no\n", null), {
     ok: false,
     title: "Weekly check-in failed",
@@ -91,18 +93,108 @@ test("exit code 0 with no saved line is a failure", () => {
 });
 
 test("a non-zero exit code is a failure", () => {
+  assert.equal(savedPath(1, "saved: reports/2026-12-26.md\n"), null);
   const result = outcome(1, "saved: reports/2026-12-26.md\n", null);
   assert.equal(result.ok, false);
   assert.equal(result.title, "Weekly check-in failed");
 });
 
+test("success gives the alert, then the saved path", () => {
+  const output = "model: m\nsaved: reports/2026-12-26.md\ntotal_cost_usd: 0.002\n";
+  assert.deepEqual(outcome(0, output, null, ALERT), {
+    ok: true,
+    title: "Weekly check-in ready",
+    body: `${ALERT} Saved as reports/2026-12-26.md.`,
+  });
+});
+
 test("a warning is added to the end of both bodies", () => {
   const warning = "The project folder had uncommitted changes.";
   assert.equal(
-    outcome(0, "saved: reports/a.md\n", warning).body,
-    `reports/a.md ${warning}`,
+    outcome(0, "saved: reports/a.md\n", warning, ALERT).body,
+    `${ALERT} Saved as reports/a.md. ${warning}`,
   );
   assert.equal(outcome(1, "", warning).body, `Details are in logs/scheduled-run.log. ${warning}`);
+});
+
+const REPOS = ["me/alpha"];
+
+const FACTS: Facts = {
+  "me/alpha": {
+    snapshot: {
+      repo: "me/alpha",
+      checkedAt: "2027-01-02T19:00:00.000Z",
+      openPullRequests: [],
+      earliestOpenMilestone: null,
+      claudeMdBytes: 100,
+      readmeHasRoadmap: true,
+    },
+    stalled: {
+      repo: "me/alpha",
+      checkedAt: "2027-01-02T19:00:00.000Z",
+      staleAfterDays: 21,
+      stalledIssues: [],
+      more: false,
+    },
+  },
+};
+
+/** buildAlert with the files stood in for, and a record of what it logged. */
+function alertWith(files: { repos?: () => string[]; facts?: () => unknown; keys?: () => string | null }) {
+  const logged: string[] = [];
+  const result = buildAlert({
+    readRepos: files.repos ?? (() => REPOS),
+    readFacts: () => JSON.stringify((files.facts ?? (() => FACTS))()),
+    readKeys: files.keys ?? (() => null),
+    log: (line) => logged.push(line),
+  });
+  return { ...result, logged };
+}
+
+const fails = (message: string) => () => {
+  throw new Error(message);
+};
+
+const COULD_NOT = "Could not work out what is new.";
+
+test("with no saved keys it is a first run, and the current keys are to be saved", () => {
+  assert.deepEqual(alertWith({}), {
+    alert: "First run, so nothing to compare with yet. 0 of 1 repositories need attention.",
+    keys: ["me/alpha:no-milestone"],
+    logged: [],
+  });
+});
+
+test("a key missing from the saved ones is named as new", () => {
+  assert.equal(
+    alertWith({ keys: () => "[]" }).alert,
+    "New: alpha has no open milestone. 0 of 1 repositories need attention.",
+  );
+});
+
+test("unreadable facts leave the saved keys alone", () => {
+  for (const facts of [fails("no such file"), () => null]) {
+    const { alert, keys, logged } = alertWith({ facts, keys: () => "[]" });
+    assert.equal(alert, COULD_NOT);
+    assert.equal(keys, null);
+    assert.equal(logged.length, 1);
+    assert.match(logged[0] ?? "", /^Could not read the facts: /);
+  }
+});
+
+test("unreadable saved keys are replaced with the current ones", () => {
+  for (const keys of [fails("not allowed"), () => "not JSON", () => '{"a": 1}', () => "[1]"]) {
+    const result = alertWith({ keys });
+    assert.equal(result.alert, COULD_NOT);
+    assert.deepEqual(result.keys, ["me/alpha:no-milestone"]);
+    assert.match(result.logged[0] ?? "", /^Could not read the saved keys: /);
+  }
+});
+
+test("an unreadable repository list is treated as unreadable facts", () => {
+  const { alert, keys } = alertWith({ repos: fails("repos.json is not valid JSON.") });
+  assert.equal(alert, COULD_NOT);
+  assert.equal(keys, null);
 });
 
 test("notification text is passed as arguments, unchanged", () => {
