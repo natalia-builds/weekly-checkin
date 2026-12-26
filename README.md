@@ -21,7 +21,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked. The notification that says what is new has not been tested with a real run.
+**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked. Its notification says what is new since the last scheduled run.
 
 **What has been tested:**
 
@@ -44,7 +44,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The unattended run's decisions (waiting for the internet, the folder warning, success or failure, and the notification's arguments) have automated tests. Started by hand on 24 December 2026, it saved a report, wrote the log and showed the "ready" notification. With Wi-Fi off, it stopped after about 5 minutes with the "failed" notification, without starting the agent. The 15-minute limit was tested only with a stand-in start script and a shorter time.
 - The two schedule commands: what they write in the job file has automated tests, and macOS's `plutil` accepts the file. The command was tried in a copy of the project with a temporary home folder and a stand-in for `launchctl`. On a real Mac, `schedule:on` loaded the job, `schedule:off` removed the job and its file, and `schedule:on` put them back.
 - Runs started by `launchd`: one started on request on 24 December 2026, and the first scheduled one, on Saturday 26 December 2026. Both saved a report and showed the "ready" notification. The scheduled run started at 11:00:06 AM, when the Mac, asleep on mains power, woke briefly in the background. The Mac had been restarted the day before.
-- What is new: the flags, the comparison with the last scheduled run and the notification's sentences have automated tests. The unattended run was also tried in a copy of the project with stand-ins for the start script and the notification, and the two tools with a stand-in for `gh`. It has not been tested with a real run, `npm run check:refusals` has not been run since the code around the tools changed, and how much of a long notification macOS shows has not been checked. The runs listed above were made before this change.
+- What is new: the flags, the comparison with the last scheduled run and the notification's sentences have automated tests. The unattended run was also tried in a copy of the project with stand-ins for the start script and the notification, and the two tools with a stand-in for `gh`. Four real runs, started on request on 26 December 2026, showed the right text: a first run, nothing new (twice), and one item named as new after it was removed from the saved list. All of the text appeared, up to about 150 characters. `npm run check:refusals` passed twice after the code around the tools changed. The new notification has not been seen from a Saturday run, and no real run has met a repository that could not be fully checked. The runs listed above were made before this change.
 
 ## Who it's for and the problem it solves
 
