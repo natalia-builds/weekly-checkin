@@ -21,7 +21,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test.
+**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked.
 
 **What has been tested:**
 
@@ -41,8 +41,9 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The repository snapshot code, called directly, read a repository with one open pull request correctly. A full run also listed a pull request opened the same day correctly. No full run has met a pull request open more than 14 days.
 - GitHub refused a write made with the read-only token (HTTP 403).
 - With no matching Keychain item for the token, the start script explains how to create one and stops.
-- The unattended run's decisions (waiting for the internet, the folder warning, success or failure, and the notification's arguments) have automated tests. Started by hand on 24 December 2026, it saved a report, wrote the log and showed the "ready" notification. With Wi-Fi off, it stopped after about 5 minutes with the "failed" notification, without starting the agent. The 15-minute limit was tested only with a stand-in start script and a shorter time. A run started by `launchd` has not been tested.
-- The two schedule commands: what they write in the job file has automated tests, and macOS's `plutil` accepts the file. The command was tried in a copy of the project with a temporary home folder and a stand-in for `launchctl`. No job has been loaded on a real Mac.
+- The unattended run's decisions (waiting for the internet, the folder warning, success or failure, and the notification's arguments) have automated tests. Started by hand on 24 December 2026, it saved a report, wrote the log and showed the "ready" notification. With Wi-Fi off, it stopped after about 5 minutes with the "failed" notification, without starting the agent. The 15-minute limit was tested only with a stand-in start script and a shorter time.
+- The two schedule commands: what they write in the job file has automated tests, and macOS's `plutil` accepts the file. The command was tried in a copy of the project with a temporary home folder and a stand-in for `launchctl`. On a real Mac, `schedule:on` loaded the job, `schedule:off` removed the job and its file, and `schedule:on` put them back.
+- Runs started by `launchd`: one started on request on 24 December 2026, and the first scheduled one, on Saturday 26 December 2026. Both saved a report and showed the "ready" notification. The scheduled run started at 11:00:06 AM, when the Mac, asleep on mains power, woke briefly in the background. The Mac had been restarted the day before.
 
 ## Who it's for and the problem it solves
 
@@ -96,7 +97,7 @@ Live progress for each stage is on the [milestones page](https://github.com/nata
 1. **Done: a locked-down agent reading one repository** (finished December 2026, [milestone 1](https://github.com/natalia-builds/weekly-checkin/milestone/1?closed=1)). [A first agent run](https://github.com/natalia-builds/weekly-checkin/issues/1), [one tool for one repository](https://github.com/natalia-builds/weekly-checkin/issues/2) and [tested permissions](https://github.com/natalia-builds/weekly-checkin/issues/3).
 2. **Done: weekly report for all three repositories** (finished December 2026, [milestone 2](https://github.com/natalia-builds/weekly-checkin/milestone/2?closed=1)). [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
 3. **Done: reports checked against GitHub** (finished December 2026, [milestone 3](https://github.com/natalia-builds/weekly-checkin/milestone/3?closed=1)). [A stated urgency rule](https://github.com/natalia-builds/weekly-checkin/issues/25), [two weeks of reports compared with GitHub](https://github.com/natalia-builds/weekly-checkin/issues/6) and [the choice of model](https://github.com/natalia-builds/weekly-checkin/issues/7) ([record](docs/decisions/model.md)).
-4. **Weekly runs on a schedule.** [Decide how scheduled runs are started](https://github.com/natalia-builds/weekly-checkin/issues/12) ([record](docs/decisions/scheduling.md)), [an unattended run with a log and a notification](https://github.com/natalia-builds/weekly-checkin/issues/29), then [turning the schedule on and off](https://github.com/natalia-builds/weekly-checkin/issues/30). This stage waited until two reports in a row were accurate.
+4. **Done: weekly runs on a schedule** (finished December 2026, [milestone 4](https://github.com/natalia-builds/weekly-checkin/milestone/4?closed=1)). [The choice of scheduler](https://github.com/natalia-builds/weekly-checkin/issues/12) ([record](docs/decisions/scheduling.md)), [an unattended run with a log and a notification](https://github.com/natalia-builds/weekly-checkin/issues/29), then [turning the schedule on and off](https://github.com/natalia-builds/weekly-checkin/issues/30).
 
 Beyond these, nothing is committed.
 
@@ -107,8 +108,8 @@ Beyond these, nothing is committed.
 - **First 100 only.** Pull requests and milestones past the first 100 are not read. Only the first 100 open issues and pull requests per repository are checked for stalled issues.
 - **No inline review comments.** Review comments on lines of a pull request are not read.
 - **macOS only.** The API key and the GitHub token are read from the macOS Keychain.
-- **Cost is measured on a few runs.** Three report runs over the three repositories in December 2026 cost between $0.0015 and $0.0021 each. A run stops at $0.50.
-- **Schedule not tested on a real Mac.** No run started by `launchd` has been tested, and neither has turning the job on or off with the real `launchctl`, catching up after sleep, or a notification shown from the job. A Mac that is shut down or logged out on Saturday at 11:00 AM may skip that week.
+- **Cost is measured on a few runs.** Report runs with Claude Haiku 5.5 over the three repositories in December 2026 cost between $0.0015 and $0.0021 each. A run stops at $0.50.
+- **One scheduled run so far.** Catching up after sleeping well past 11:00 AM, a scheduled run on battery power, and a scheduled run that fails have not been tested. A Mac that is shut down or logged out on Saturday at 11:00 AM may skip that week.
 - **Needs a paid API key.** Runs are billed per token to a Claude Console account.
 
 ---
