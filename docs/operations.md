@@ -83,8 +83,6 @@ The list it is compared with is `data/last-scheduled.json` in the project folder
 rm data/last-scheduled.json
 ```
 
-The notification that says what is new has not been tested with a real run.
-
 ## Outside accounts and secrets
 
 Runs are billed per token to a Claude Console account through an API key. The key is kept only in the macOS Keychain, never in the project folder or a shell profile. This command stores it and prompts for it, so it stays out of shell history:
