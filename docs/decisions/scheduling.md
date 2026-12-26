@@ -29,9 +29,9 @@ Option 1, because the Mac is a laptop that sleeps on battery, and only `launchd`
 
 - **Finding `gh` and `node`:** the job file sets `PATH` to the folders that hold them. If either program or the project folder moves, the command that turns the schedule on has to be run again.
 - **A locked Keychain:** `scripts/start.sh` cannot read the key, so it stops with its "No API key found" message before anything is billed, and the notification says the run failed. This is what the script's code does; it has not been tested with a locked Keychain.
-- **Reading the Keychain from a `launchd` job** works while the maintainer is logged in: on 24 December 2026, a temporary job on macOS 27.2 read both items. It has not been tested after a restart or a wake from sleep.
-- **A Mac that is shut down or logged out** at the set time may skip that week. The manual promises to catch up only after sleep.
-- **Showing a notification from a `launchd` job** has not been tested. macOS may ask for permission once, and a Focus mode can hide it.
+- **Reading the Keychain from a `launchd` job** works while the maintainer is logged in: on 24 December 2026, a temporary job on macOS 27.2 read both items. The scheduled run of 26 December 2026 read them too, the day after a restart and during a brief background wake from sleep.
+- **A Mac that is shut down or logged out** at the set time may skip that week. The manual promises to catch up only after sleep. Catching up after sleeping well past the set time has not been tested.
+- **Showing a notification from a `launchd` job** works: it appeared after both runs started by the job, on 24 and 26 December 2026. A Focus mode can hide it.
 - The job uses the project folder as it is at that moment. The log records the branch and any uncommitted changes, and the notification mentions them.
 - The log holds the report's text, so it stays on the Mac and is never committed.
 - Built in [#29](https://github.com/natalia-builds/weekly-checkin/issues/29) (the unattended run) and then [#30](https://github.com/natalia-builds/weekly-checkin/issues/30) (the two commands).
