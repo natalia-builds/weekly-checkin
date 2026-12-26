@@ -43,6 +43,7 @@ Across several side projects, stale pull requests drift from `main`, work stops 
 - **GitHub access:** a fine-grained token with read-only access to public repositories, instead of the `gh` login. ([record](decisions/github-access.md))
 - **Model:** Claude Haiku 5.5, which passed every accuracy check at about a fourteenth of the cost of Claude Sonnet 5.6. ([record](decisions/model.md))
 - **Scheduling:** a `launchd` job on the Mac, Saturdays at 11:00 AM, with a notification after every run. ([record](decisions/scheduling.md))
+- **Alerts:** a Mac notification that names what is new, and the report opened as a local web page every Saturday. ([record](decisions/alerts.md))
 
 ## Open questions
 
@@ -56,5 +57,6 @@ Progress for each stage is on the [milestones page](https://github.com/natalia-b
 2. **Weekly report for all three repositories:** the remaining tools, the saved report and its cost.
 3. **Reports checked against GitHub:** judge accuracy and choose the model before relying on it.
 4. **Weekly runs on a schedule:** a report every Saturday with nobody at the keyboard, now that two reports in a row were accurate.
+5. **Alerts that say what is new:** a notification that names what changed since the last scheduled run, and the report opened on the Mac, so that it gets read.
 
 Beyond these, nothing is committed.
