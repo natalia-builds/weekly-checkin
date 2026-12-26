@@ -34,7 +34,7 @@ npm run start:scheduled
 
 This makes the same billed run for when nobody is watching. It waits up to about 5 minutes for an internet connection, stops a run after 15 minutes and does not retry a failed one. The output goes to `logs/scheduled-run.log` in the project folder, not to the terminal. The log holds the report's text, so it is never committed. A Mac notification then says one of two things:
 
-- **Weekly check-in ready:** the path of the saved report.
+- **Weekly check-in ready:** what is new since the last scheduled run, how many repositories need attention and the path of the saved report ([details](../README.md#what-it-does-today)).
 - **Weekly check-in failed:** `Details are in logs/scheduled-run.log.`
 
 Either one ends with a warning if the project folder was not on a clean `main`.
@@ -68,6 +68,22 @@ npm run schedule:off
 - A run missed while the Mac was asleep starts at the next wake. A Mac that is shut down or logged out at the set time may skip that week.
 - The job uses the project folder as it is at that moment, including its branch and any uncommitted changes.
 - `schedule:on` has to be run again if the project folder, `node` or `gh` moves.
+
+The job can also be started by hand. The run is billed:
+
+```bash
+launchctl kickstart gui/$(id -u)/com.weekly-checkin.report
+```
+
+This counts as a scheduled run, as `npm run start:scheduled` does: what it flags is what the next run is compared with. `npm start` does not count.
+
+The list it is compared with is `data/last-scheduled.json` in the project folder. To start the comparison again, delete it. The next run then says there is nothing to compare with yet:
+
+```bash
+rm data/last-scheduled.json
+```
+
+The notification that says what is new has not been tested with a real run.
 
 ## Outside accounts and secrets
 

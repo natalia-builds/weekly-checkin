@@ -28,3 +28,24 @@ test("guarded turns a failure into an error result", async () => {
     isError: true,
   });
 });
+
+test("a successful result is passed on, and the answer is the same", async () => {
+  const seen: unknown[] = [];
+  const work = async () => ({ n: 1 });
+  const answer = await guarded(["a/b"], "a/b", work, (repo, result) => seen.push([repo, result]));
+  assert.deepEqual(seen, [["a/b", { n: 1 }]]);
+  assert.deepEqual(answer, await guarded(["a/b"], "a/b", work));
+});
+
+test("nothing is passed on after a failure or a refusal", async () => {
+  let calls = 0;
+  const count = () => calls++;
+  const fail = async (): Promise<never> => {
+    throw new Error("GitHub is down");
+  };
+  const failed = await guarded(["a/b"], "a/b", fail, count);
+  const refused = await guarded(["a/b"], "c/d", async () => 1, count);
+  assert.equal(calls, 0);
+  assert.deepEqual(failed, await guarded(["a/b"], "a/b", fail));
+  assert.deepEqual(refused, await guarded(["a/b"], "c/d", async () => 1));
+});

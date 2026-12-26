@@ -1,7 +1,9 @@
 // One agent run: read every repository in repos.json through three read-only
-// tools, print the reply, the token counts and the cost, and save the report.
+// tools, print the reply, the token counts and the cost, and save the report and the
+// facts the tools returned.
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { loadRepos } from "./config.ts";
+import { addResult, saveFacts, type Facts } from "./facts.ts";
 import { requireGhToken } from "./github.ts";
 import { agentOptions, ALLOWED_TOOLS } from "./options.ts";
 import { buildReport, reportPath, reportPrompt, saveReport } from "./report.ts";
@@ -10,9 +12,10 @@ try {
   const startedAt = new Date();
   requireGhToken(process.env);
   const repos = loadRepos();
+  const facts: Facts = {};
   const run = query({
     prompt: reportPrompt(repos),
-    options: agentOptions(repos, process.env),
+    options: agentOptions(repos, process.env, (repo, result) => addResult(facts, repo, result)),
   });
 
   for await (const message of run) {
@@ -54,6 +57,8 @@ try {
           });
           const path = reportPath(startedAt);
           saveReport(report, path);
+          // Before the "saved:" line, so they are there when a scheduled run looks.
+          saveFacts(facts, path);
           console.log(`saved: ${path}`);
         } catch (error) {
           console.error(error instanceof Error ? error.message : error);
