@@ -1,6 +1,7 @@
 // The decisions behind an unattended run. Everything that touches the outside
 // world is passed in, and nothing runs on import.
 import { alertText, compare, findFlags, unchecked, type Facts } from "./facts.ts";
+import type { PageInput } from "./page.ts";
 
 /** True on the first `check` that succeeds, false if every try fails. */
 export async function waitForInternet(
@@ -49,6 +50,16 @@ export function outcome(exitCode: number, output: string, warning: string | null
   };
 }
 
+/** The page is saved beside the report, with the same name. */
+export function pagePath(reportPath: string): string {
+  return reportPath.replace(/\.md$/, ".html");
+}
+
+/** What to open after a run: the page, or the report when no page was saved. */
+export function openPath(reportPath: string, pageSaved: boolean): string {
+  return pageSaved ? pagePath(reportPath) : reportPath;
+}
+
 const NO_ALERT = "Could not work out what is new.";
 
 function parseKeys(text: string): string[] {
@@ -60,8 +71,9 @@ function parseKeys(text: string): string[] {
 }
 
 /**
- * What the notification says is new, and the keys to save: null to leave the
- * saved ones alone. `readKeys` returns null when no keys were ever saved.
+ * What the notification says is new, the keys to save (null to leave the saved
+ * ones alone) and what the page is made from (null when what is new is not
+ * known). `readKeys` returns null when no keys were ever saved.
  */
 export function buildAlert({
   readRepos,
@@ -73,20 +85,21 @@ export function buildAlert({
   readFacts: () => string;
   readKeys: () => string | null;
   log: (line: string) => void;
-}): { alert: string; keys: string[] | null } {
+}): { alert: string; keys: string[] | null; page: Omit<PageInput, "date"> | null } {
   const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
   let repos: string[];
+  let facts: Facts;
   let flags: ReturnType<typeof findFlags>;
   let uncheckedRepos: string[];
   try {
     repos = readRepos();
-    const facts = JSON.parse(readFacts()) as Facts;
+    facts = JSON.parse(readFacts()) as Facts;
     flags = findFlags(facts, repos);
     uncheckedRepos = unchecked(facts, repos);
   } catch (error) {
     log(`Could not read the facts: ${reason(error)}`);
-    return { alert: NO_ALERT, keys: null };
+    return { alert: NO_ALERT, keys: null, page: null };
   }
 
   let previousKeys: string[] | null;
@@ -95,12 +108,12 @@ export function buildAlert({
     previousKeys = text === null ? null : parseKeys(text);
   } catch (error) {
     log(`Could not read the saved keys: ${reason(error)}`);
-    return { alert: NO_ALERT, keys: compare(flags, null, uncheckedRepos).keys };
+    return { alert: NO_ALERT, keys: compare(flags, null, uncheckedRepos).keys, page: null };
   }
 
   const { fresh, keys } = compare(flags, previousKeys, uncheckedRepos);
-  const alert = alertText({ fresh, flags, repos, uncheckedRepos, firstRun: previousKeys === null });
-  return { alert, keys };
+  const page = { repos, facts, flags, fresh, uncheckedRepos, firstRun: previousKeys === null };
+  return { alert: alertText(page), keys, page };
 }
 
 /** The text is passed to AppleScript as arguments, never placed inside it. */

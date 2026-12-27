@@ -39,6 +39,8 @@ This makes the same billed run for when nobody is watching. It waits up to about
 
 Either one ends with a warning if the project folder was not on a clean `main`.
 
+After a successful run and its notification, the script makes a web page from the saved facts, saves it beside the report (`reports/YYYY-MM-DD.html`) and opens it with `/usr/bin/open`. The Markdown report opens instead if the facts or `data/last-scheduled.json` cannot be read, or the page cannot be made or saved. A page that cannot be made or saved, and a file that cannot be opened, are logged and do not make the run fail. A failed run opens nothing. Opening the page from a real run has not been tested.
+
 ```bash
 npm run check:refusals
 ```
