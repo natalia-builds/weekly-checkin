@@ -21,6 +21,7 @@ A read-only agent that writes a weekly report on three repositories. Why and wha
 
 - `npm test`: tests, no API calls
 - `npm run build`: type check only
+- `npm run preview:a11y`: serves the report page with made-up facts for the accessibility checks, with no API calls
 - `npm start`: one billed run, with the key read from the macOS Keychain by `scripts/start.sh`
 - `npm run start:scheduled`: the same billed run unattended, with a log in `logs/scheduled-run.log` and a Mac notification
 - `npm run schedule:on`: loads a `launchd` job that makes the unattended run, billed, every Saturday at 11:00 AM. Run it only from the main project folder, because the job uses the folder it was run in.
@@ -29,4 +30,14 @@ A read-only agent that writes a weekly report on three repositories. Why and wha
 
 ## Accessibility
 
-No page or interface. Reports are plain Markdown with real headings, and urgency is stated in words, never by color or symbol alone.
+Reports are plain Markdown with real headings, and urgency is stated in words, never by color or symbol alone.
+
+The report page (`src/page.ts`) meets WCAG 2.2 Level AA:
+
+- real HTML elements for headings, lists and lists that open
+- everything works from the keyboard, with a visible focus outline
+- text contrast of at least 4.5:1 in light and dark mode
+- nothing is shown by color alone
+- no sideways scrolling at 320px wide
+
+Before a pull request that changes the page, run [docs/accessibility-checks.md](docs/accessibility-checks.md).

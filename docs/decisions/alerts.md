@@ -23,7 +23,8 @@ Option 1, because the report is read at the Mac before weekend work starts, and 
 - **Compared with:** the last successful scheduled run. A run made by hand with `npm start` does not count, so it does not use up Saturday's alerts.
 - **The notification** names the most important new item and says how many repositories need attention. In a week with nothing new it says so.
 - **The report opens every Saturday,** not only when something is new, so it is seen even when the notification is missed.
-- **As a web page:** the script makes it from the report and keeps it on the Mac. The Markdown file stays as the record.
+- **As a web page:** the script makes it from the saved facts, not from the report's text, and keeps it on the Mac. The Markdown file stays as the record.
+- **The look** was chosen from three mockups on 26 December 2026: what is new and a short summary of every repository first, with older items one click away.
 
 ## Consequences
 
@@ -35,4 +36,4 @@ Option 1, because the report is read at the Mac before weekend work starts, and 
 - The page is the project's first, so it needs accessibility rules and checks. Its look is chosen from mockups before it is built.
 - Whether a page opens properly when the run starts while the Mac is asleep has not been tested.
 - A Focus mode can hide the notification, and nothing reaches the reader away from the Mac. Email or phone alerts can be reconsidered if that becomes a problem.
-- Built in [#36](https://github.com/natalia-builds/weekly-checkin/issues/36) (the notification) and then [#37](https://github.com/natalia-builds/weekly-checkin/issues/37) (the page).
+- Built in [#36](https://github.com/natalia-builds/weekly-checkin/issues/36) (the notification) then [#39](https://github.com/natalia-builds/weekly-checkin/issues/39) (the page) and [#37](https://github.com/natalia-builds/weekly-checkin/issues/37) (making and opening it in a run).
