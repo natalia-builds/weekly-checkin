@@ -109,7 +109,9 @@ function summary(flags: Flag[]): string {
 
 const needsAttention = (flag: Flag) => flag.kind === "old-pull" || flag.kind === "stalled";
 
-const URGENCY = ["Needs attention", "Worth a look", "Nothing to flag"];
+// Sections come in this order. A repository with no flags that could not be
+// fully checked has no urgency, and comes before the ones with nothing to flag.
+const ORDER = ["Needs attention", "Worth a look", null, "Nothing to flag"] as const;
 
 function details(
   repos: string[],
@@ -128,13 +130,13 @@ function details(
 
 function repoSection({ repos, facts, uncheckedRepos }: PageInput, repo: string, flags: Flag[]) {
   const unchecked = uncheckedRepos.includes(repo);
-  let rank = 2;
-  if (flags.some(needsAttention)) rank = 0;
-  else if (flags.length) rank = 1;
+  let urgency: (typeof ORDER)[number] = unchecked ? null : "Nothing to flag";
+  if (flags.some(needsAttention)) urgency = "Needs attention";
+  else if (flags.length) urgency = "Worth a look";
 
   const lines = [`<h2>${escapeHtml(nameOf(repo))}</h2>`];
-  // An urgency would claim more than was read.
-  if (flags.length || !unchecked) lines.push(`<p><strong>${URGENCY[rank]}.</strong> ${escapeHtml(summary(flags))}</p>`);
+  // With no flags and not fully checked, an urgency would claim more than was read.
+  if (urgency) lines.push(`<p><strong>${urgency}.</strong> ${escapeHtml(summary(flags))}</p>`);
   if (unchecked) lines.push("<p>Could not be fully checked this week.</p>");
 
   // Without a snapshot, the milestones were not read.
@@ -149,7 +151,7 @@ function repoSection({ repos, facts, uncheckedRepos }: PageInput, repo: string, 
   }
   lines.push(details(repos, repo, "issues", stalledItems(facts, repo), "stalled issue"));
   lines.push(details(repos, repo, "pull", pullItems(facts, repo), "open pull request"));
-  return { rank, html: `<section>${lines.join("")}</section>` };
+  return { rank: ORDER.indexOf(urgency), html: `<section>${lines.join("")}</section>` };
 }
 
 export function renderPage(input: PageInput): string {

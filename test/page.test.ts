@@ -190,6 +190,22 @@ test("says when a repository could not be fully checked", () => {
   assert.match(some, /Could not be fully checked this week\./);
 });
 
+test("puts an unchecked repository with no flags above those with nothing to flag", () => {
+  const D = "me/delta";
+  const E = "me/epsilon";
+  const html = page({
+    [A]: entry(A),
+    [B]: {},
+    [C]: entry(C, { readmeHasRoadmap: false }),
+    [D]: { stalled: stalled(D) },
+    [E]: { stalled: stalled(E, [{ number: 1 }]) },
+  });
+  const names = [...html.matchAll(/<h2>(.*?)<\/h2>/g)].map((match) => match[1]);
+
+  // One with flags keeps the place its flags give it, checked fully or not.
+  assert.deepEqual(names.slice(1), ["epsilon", "gamma", "beta", "delta", "alpha"]);
+});
+
 test("shows the earliest open milestone, or says there is none", () => {
   assert.match(page({ [A]: entry(A) }), /Milestone: 1\. First \(1 open, 2 closed\)/);
   assert.match(page({ [A]: entry(A, { earliestOpenMilestone: null }) }), /<p class="soft">No open milestone\.<\/p>/);
