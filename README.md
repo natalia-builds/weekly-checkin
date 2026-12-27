@@ -106,7 +106,7 @@ Live progress for each stage is on the [milestones page](https://github.com/nata
 2. **Done: weekly report for all three repositories** (finished December 2026, [milestone 2](https://github.com/natalia-builds/weekly-checkin/milestone/2?closed=1)). [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
 3. **Done: reports checked against GitHub** (finished December 2026, [milestone 3](https://github.com/natalia-builds/weekly-checkin/milestone/3?closed=1)). [A stated urgency rule](https://github.com/natalia-builds/weekly-checkin/issues/25), [two weeks of reports compared with GitHub](https://github.com/natalia-builds/weekly-checkin/issues/6) and [the choice of model](https://github.com/natalia-builds/weekly-checkin/issues/7) ([record](docs/decisions/model.md)).
 4. **Done: weekly runs on a schedule** (finished December 2026, [milestone 4](https://github.com/natalia-builds/weekly-checkin/milestone/4?closed=1)). [The choice of scheduler](https://github.com/natalia-builds/weekly-checkin/issues/12) ([record](docs/decisions/scheduling.md)), [an unattended run with a log and a notification](https://github.com/natalia-builds/weekly-checkin/issues/29), then [turning the schedule on and off](https://github.com/natalia-builds/weekly-checkin/issues/30).
-5. **Alerts that say what is new** ([milestone 5](https://github.com/natalia-builds/weekly-checkin/milestone/5)). [Decide how the report and its alerts reach the reader](https://github.com/natalia-builds/weekly-checkin/issues/35) ([record](docs/decisions/alerts.md)), [a notification that says what is new](https://github.com/natalia-builds/weekly-checkin/issues/36), then [the report opened as a web page](https://github.com/natalia-builds/weekly-checkin/issues/37).
+5. **Alerts that say what is new** ([milestone 5](https://github.com/natalia-builds/weekly-checkin/milestone/5)). [Decide how the report and its alerts reach the reader](https://github.com/natalia-builds/weekly-checkin/issues/35) ([record](docs/decisions/alerts.md)), [a notification that says what is new](https://github.com/natalia-builds/weekly-checkin/issues/36), [the report page](https://github.com/natalia-builds/weekly-checkin/issues/39) (no run makes it yet), then [the report opened as a web page](https://github.com/natalia-builds/weekly-checkin/issues/37).
 
 Beyond these, nothing is committed.
 
@@ -186,6 +186,7 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 | `npm install` | Installs the packages |
 | `npm test` | Runs the tests, which make no API calls |
 | `npm run build` | Checks the types and writes no files |
+| `npm run preview:a11y` | Serves the report page with made-up facts, for the accessibility checks |
 | `npm start` | Runs the agent with the key and token from the Keychain (billed) |
 | `npm run start:scheduled` | Runs the agent unattended, with a log and a notification (billed) |
 | `npm run schedule:on` | Turns on the weekly run, Saturdays at 11:00 AM (each run is billed) |
@@ -194,15 +195,16 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 
 ### Where things live
 
-- `src/`: the agent code
+- `src/`: the agent code, with the report page in `src/page.ts`. No run makes the page yet
 - `test/`: the tests
 - `.github/workflows/ci.yml`: the checks GitHub runs on pull requests and on `main`
 - `reports/`: the saved reports and their facts, created by the first run and ignored by Git
 - `data/`: what was flagged at the last scheduled run, ignored by Git
 - `scripts/start.sh`: reads the key and the token, and starts the run
+- `scripts/preview-a11y.ts`: serves the report page for the accessibility checks
 - `logs/`: the log of unattended runs, created by the first one and ignored by Git
 - `repos.json`: the repositories the agent may read
-- `docs/`: the concept brief, decision records and operations notes
+- `docs/`: the concept brief, decision records, operations notes and [accessibility checks](docs/accessibility-checks.md)
 - [CLAUDE.md](CLAUDE.md): the project's principles and working rules
 
 ### Contributing
