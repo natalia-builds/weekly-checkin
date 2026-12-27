@@ -21,7 +21,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked. Its notification says what is new since the last scheduled run, and it then opens the report as a web page. Opening the page from a real run has not been tested.
+**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked. Its notification says what is new since the last scheduled run, and it then opens the report as a web page. Opening the page from a Saturday run has not been tested.
 
 **What has been tested:**
 
@@ -45,7 +45,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The two schedule commands: what they write in the job file has automated tests, and macOS's `plutil` accepts the file. The command was tried in a copy of the project with a temporary home folder and a stand-in for `launchctl`. On a real Mac, `schedule:on` loaded the job, `schedule:off` removed the job and its file, and `schedule:on` put them back.
 - Runs started by `launchd`: one started on request on 24 December 2026, and the first scheduled one, on Saturday 26 December 2026. Both saved a report and showed the "ready" notification. The scheduled run started at 11:00:06 AM, when the Mac, asleep on mains power, woke briefly in the background. The Mac had been restarted the day before.
 - What is new: the flags, the comparison with the last scheduled run and the notification's sentences have automated tests. The unattended run was also tried in a copy of the project with stand-ins for the start script and the notification, and the two tools with a stand-in for `gh`. Four real runs, started on request on 26 December 2026, showed the right text: a first run, nothing new (twice), and one item named as new after it was removed from the saved list. All of the text appeared, up to about 150 characters. `npm run check:refusals` passed twice after the code around the tools changed. The new notification has not been seen from a Saturday run, and no real run has met a repository that could not be fully checked. The runs listed above were made before this change.
-- Opening the page: which file is opened, and what the page is made from, have automated tests. The unattended run was also tried in copies of the project with stand-ins for the start script, the notification and `open`: a successful run, unreadable facts, an unreadable saved list, a page that could not be saved, an `open` that failed and a failed run. No real run has made or opened the page.
+- Opening the page: which file is opened, and what the page is made from, have automated tests. The unattended run was also tried in copies of the project with stand-ins for the start script, the notification and `open`: a successful run, unreadable facts, an unreadable saved list, a page that could not be saved, an `open` that failed and a failed run. One real run, started on request on 26 December 2026, opened its page in Safari, and the page matched the report. No Saturday run has opened it yet, and whether it opens while the Mac is asleep has not been tested.
 
 ## Who it's for and the problem it solves
 
