@@ -1,6 +1,7 @@
 // One unattended run: waits for the internet, starts scripts/start.sh, writes
 // logs/scheduled-run.log and shows a Mac notification with the result and what
-// is new since the last one.
+// is new since the last one. After a successful run it opens the report as a
+// web page.
 import { execFile, execFileSync, spawn } from "node:child_process";
 import {
   appendFileSync,
@@ -12,12 +13,23 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
 import { loadRepos } from "./config.ts";
 import { factsPath } from "./facts.ts";
-import { buildAlert, folderWarning, notificationArgs, outcome, savedPath, waitForInternet } from "./unattended.ts";
+import { renderPage } from "./page.ts";
+import { saveReport } from "./report.ts";
+import {
+  buildAlert,
+  folderWarning,
+  notificationArgs,
+  openPath,
+  outcome,
+  pagePath,
+  savedPath,
+  waitForInternet,
+} from "./unattended.ts";
 
 const LOG = "logs/scheduled-run.log";
 /** What was flagged at the last successful scheduled run. */
@@ -89,6 +101,25 @@ function saveKeys(keys: string[]): void {
   }
 }
 
+/** Saves the page beside the report and opens it, or opens the report if there is no page. */
+async function openResult(reportPath: string, page: ReturnType<typeof buildAlert>["page"]): Promise<void> {
+  let pageSaved = false;
+  if (page) {
+    try {
+      saveReport(renderPage({ date: new Date(), ...page }), pagePath(reportPath));
+      pageSaved = true;
+    } catch (error) {
+      log(`Could not make the page: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+  const file = openPath(reportPath, pageSaved);
+  try {
+    await promisify(execFile)("/usr/bin/open", [resolve(file)]);
+  } catch (error) {
+    log(`Could not open ${file}: ${error instanceof Error ? error.message : error}`);
+  }
+}
+
 /** Logs the result and shows it. */
 async function report(result: ReturnType<typeof outcome>): Promise<void> {
   log(`${result.title}: ${result.body}`);
@@ -126,6 +157,8 @@ try {
     await report(outcome(exitCode, output, warning, news?.alert));
     // After the notification, so that a run stopped in between repeats the news.
     if (news?.keys) saveKeys(news.keys);
+    // A failed run opens nothing.
+    if (path !== null && news) await openResult(path, news.page);
   } else {
     log("No internet connection after 10 tries.");
     await report(outcome(1, "", warning));

@@ -21,7 +21,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 
 ## Status
 
-**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked. Its notification says what is new since the last scheduled run.
+**Early development.** A run reads three repositories through three read-only tools and saves a report, and its permission settings have a test. A macOS job can make the report every Saturday, and its first scheduled run worked. Its notification says what is new since the last scheduled run, and it then opens the report as a web page. Opening the page from a real run has not been tested.
 
 **What has been tested:**
 
@@ -45,6 +45,7 @@ A read-only agent that reviews three GitHub repositories once a week and writes 
 - The two schedule commands: what they write in the job file has automated tests, and macOS's `plutil` accepts the file. The command was tried in a copy of the project with a temporary home folder and a stand-in for `launchctl`. On a real Mac, `schedule:on` loaded the job, `schedule:off` removed the job and its file, and `schedule:on` put them back.
 - Runs started by `launchd`: one started on request on 24 December 2026, and the first scheduled one, on Saturday 26 December 2026. Both saved a report and showed the "ready" notification. The scheduled run started at 11:00:06 AM, when the Mac, asleep on mains power, woke briefly in the background. The Mac had been restarted the day before.
 - What is new: the flags, the comparison with the last scheduled run and the notification's sentences have automated tests. The unattended run was also tried in a copy of the project with stand-ins for the start script and the notification, and the two tools with a stand-in for `gh`. Four real runs, started on request on 26 December 2026, showed the right text: a first run, nothing new (twice), and one item named as new after it was removed from the saved list. All of the text appeared, up to about 150 characters. `npm run check:refusals` passed twice after the code around the tools changed. The new notification has not been seen from a Saturday run, and no real run has met a repository that could not be fully checked. The runs listed above were made before this change.
+- Opening the page: which file is opened, and what the page is made from, have automated tests. The unattended run was also tried in copies of the project with stand-ins for the start script, the notification and `open`: a successful run, unreadable facts, an unreadable saved list, a page that could not be saved, an `open` that failed and a failed run. No real run has made or opened the page.
 
 ## Who it's for and the problem it solves
 
@@ -89,6 +90,12 @@ For example: `New: #12 Fix the export is stalled, and 2 more. 1 of 3 repositorie
 - **A repository that needs attention** has a pull request open more than 14 days or a stalled issue. A repository whose facts were not all read is named after `Could not fully check`.
 - **If the facts or the list cannot be read,** the notification says `Could not work out what is new.` and the log gives the reason.
 
+After the notification, a successful run makes a web page from the saved facts, not from Claude's text, saves it beside the report with the same name, ending `.html`, and opens it in the default browser. It opens every week, including one with nothing new. The page shows what is new, then a summary of each repository, with stalled issues and open pull requests in lists that open.
+
+- **The Markdown report opens instead** when the facts or the list of flagged items cannot be read, because what is new is then unknown, or when the page cannot be made or saved. The log gives the reason.
+- **If nothing can be opened,** the log gives the reason and the run still counts as successful.
+- **A failed run** opens nothing, and so does `npm start`.
+
 The notification and the log also say when the project folder was not on `main` or had uncommitted changes. `npm run schedule:on` adds a macOS `launchd` job that starts it on Saturdays at 11:00 AM local time, and `npm run schedule:off` removes the job ([details](docs/operations.md#scheduled-jobs)).
 
 ## Design decisions and tradeoffs
@@ -106,7 +113,7 @@ Live progress for each stage is on the [milestones page](https://github.com/nata
 2. **Done: weekly report for all three repositories** (finished December 2026, [milestone 2](https://github.com/natalia-builds/weekly-checkin/milestone/2?closed=1)). [A read-only GitHub token](https://github.com/natalia-builds/weekly-checkin/issues/14), [the other tools](https://github.com/natalia-builds/weekly-checkin/issues/4), [no auto-memory in the agent](https://github.com/natalia-builds/weekly-checkin/issues/21), [checks on every pull request](https://github.com/natalia-builds/weekly-checkin/issues/20), then [the saved report and its cost](https://github.com/natalia-builds/weekly-checkin/issues/5).
 3. **Done: reports checked against GitHub** (finished December 2026, [milestone 3](https://github.com/natalia-builds/weekly-checkin/milestone/3?closed=1)). [A stated urgency rule](https://github.com/natalia-builds/weekly-checkin/issues/25), [two weeks of reports compared with GitHub](https://github.com/natalia-builds/weekly-checkin/issues/6) and [the choice of model](https://github.com/natalia-builds/weekly-checkin/issues/7) ([record](docs/decisions/model.md)).
 4. **Done: weekly runs on a schedule** (finished December 2026, [milestone 4](https://github.com/natalia-builds/weekly-checkin/milestone/4?closed=1)). [The choice of scheduler](https://github.com/natalia-builds/weekly-checkin/issues/12) ([record](docs/decisions/scheduling.md)), [an unattended run with a log and a notification](https://github.com/natalia-builds/weekly-checkin/issues/29), then [turning the schedule on and off](https://github.com/natalia-builds/weekly-checkin/issues/30).
-5. **Alerts that say what is new** ([milestone 5](https://github.com/natalia-builds/weekly-checkin/milestone/5)). [Decide how the report and its alerts reach the reader](https://github.com/natalia-builds/weekly-checkin/issues/35) ([record](docs/decisions/alerts.md)), [a notification that says what is new](https://github.com/natalia-builds/weekly-checkin/issues/36), [the report page](https://github.com/natalia-builds/weekly-checkin/issues/39) (no run makes it yet), then [the report opened as a web page](https://github.com/natalia-builds/weekly-checkin/issues/37).
+5. **Alerts that say what is new** ([milestone 5](https://github.com/natalia-builds/weekly-checkin/milestone/5)). [Decide how the report and its alerts reach the reader](https://github.com/natalia-builds/weekly-checkin/issues/35) ([record](docs/decisions/alerts.md)), [a notification that says what is new](https://github.com/natalia-builds/weekly-checkin/issues/36), [the report page](https://github.com/natalia-builds/weekly-checkin/issues/39), then [the report opened as a web page](https://github.com/natalia-builds/weekly-checkin/issues/37).
 
 Beyond these, nothing is committed.
 
@@ -171,7 +178,7 @@ It runs from a terminal on macOS and needs [Node.js](https://nodejs.org/) 24 or 
 
 ### Your data and backups
 
-Reports are saved in `reports/`, which Git ignores. A report is never overwritten, and the project makes no backup of them. The `.json` files beside the reports hold the facts of each run, including issue and pull request titles. `data/last-scheduled.json` lists what was flagged at the last scheduled run, and Git ignores `data/` too. The log of unattended runs, `logs/scheduled-run.log`, holds the report's text too. Git ignores it, and it grows until it is deleted. The key and the token stay in the Keychain.
+Reports are saved in `reports/`, which Git ignores. A report is never overwritten, and the project makes no backup of them. The `.json` files beside the reports hold the facts of each run, including issue and pull request titles, and the `.html` files are the pages made by scheduled runs. `data/last-scheduled.json` lists what was flagged at the last scheduled run, and Git ignores `data/` too. The log of unattended runs, `logs/scheduled-run.log`, holds the report's text too. Git ignores it, and it grows until it is deleted. The key and the token stay in the Keychain.
 
 ---
 
@@ -188,17 +195,17 @@ A TypeScript script using the Claude Agent SDK. Node runs the `.ts` files direct
 | `npm run build` | Checks the types and writes no files |
 | `npm run preview:a11y` | Serves the report page with made-up facts, for the accessibility checks |
 | `npm start` | Runs the agent with the key and token from the Keychain (billed) |
-| `npm run start:scheduled` | Runs the agent unattended, with a log and a notification (billed) |
+| `npm run start:scheduled` | Runs the agent unattended, with a log and a notification, and opens the report as a web page (billed) |
 | `npm run schedule:on` | Turns on the weekly run, Saturdays at 11:00 AM (each run is billed) |
 | `npm run schedule:off` | Turns the weekly run off |
 | `npm run check:refusals` | Tests that the permission settings refuse writing, running and reading (two billed runs) |
 
 ### Where things live
 
-- `src/`: the agent code, with the report page in `src/page.ts`. No run makes the page yet
+- `src/`: the agent code, with the report page in `src/page.ts`
 - `test/`: the tests
 - `.github/workflows/ci.yml`: the checks GitHub runs on pull requests and on `main`
-- `reports/`: the saved reports and their facts, created by the first run and ignored by Git
+- `reports/`: the saved reports, their facts and pages, created by the first run and ignored by Git
 - `data/`: what was flagged at the last scheduled run, ignored by Git
 - `scripts/start.sh`: reads the key and the token, and starts the run
 - `scripts/preview-a11y.ts`: serves the report page for the accessibility checks

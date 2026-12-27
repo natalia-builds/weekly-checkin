@@ -5,6 +5,7 @@ import {
   buildAlert,
   folderWarning,
   notificationArgs,
+  openPath,
   outcome,
   savedPath,
   waitForInternet,
@@ -158,7 +159,8 @@ const fails = (message: string) => () => {
 const COULD_NOT = "Could not work out what is new.";
 
 test("with no saved keys it is a first run, and the current keys are to be saved", () => {
-  assert.deepEqual(alertWith({}), {
+  const { alert, keys, logged } = alertWith({});
+  assert.deepEqual({ alert, keys, logged }, {
     alert: "First run, so nothing to compare with yet. 0 of 1 repositories need attention.",
     keys: ["me/alpha:no-milestone"],
     logged: [],
@@ -174,9 +176,10 @@ test("a key missing from the saved ones is named as new", () => {
 
 test("unreadable facts leave the saved keys alone", () => {
   for (const facts of [fails("no such file"), () => null]) {
-    const { alert, keys, logged } = alertWith({ facts, keys: () => "[]" });
+    const { alert, keys, page, logged } = alertWith({ facts, keys: () => "[]" });
     assert.equal(alert, COULD_NOT);
     assert.equal(keys, null);
+    assert.equal(page, null);
     assert.equal(logged.length, 1);
     assert.match(logged[0] ?? "", /^Could not read the facts: /);
   }
@@ -187,6 +190,8 @@ test("unreadable saved keys are replaced with the current ones", () => {
     const result = alertWith({ keys });
     assert.equal(result.alert, COULD_NOT);
     assert.deepEqual(result.keys, ["me/alpha:no-milestone"]);
+    // What is new is unknown, so a page would wrongly say "Nothing new."
+    assert.equal(result.page, null);
     assert.match(result.logged[0] ?? "", /^Could not read the saved keys: /);
   }
 });
@@ -195,6 +200,40 @@ test("an unreadable repository list is treated as unreadable facts", () => {
   const { alert, keys } = alertWith({ repos: fails("repos.json is not valid JSON.") });
   assert.equal(alert, COULD_NOT);
   assert.equal(keys, null);
+});
+
+const FLAG = {
+  key: "me/alpha:no-milestone",
+  repo: "me/alpha",
+  kind: "no-milestone",
+  text: "alpha has no open milestone",
+};
+
+test("the page gets what the alert was made from, with something new", () => {
+  assert.deepEqual(alertWith({ keys: () => "[]" }).page, {
+    repos: REPOS,
+    facts: FACTS,
+    flags: [FLAG],
+    fresh: [FLAG],
+    uncheckedRepos: [],
+    firstRun: false,
+  });
+});
+
+test("the page of a first run says so, and has nothing new", () => {
+  const { page } = alertWith({});
+  assert.equal(page?.firstRun, true);
+  assert.deepEqual(page?.fresh, []);
+  assert.deepEqual(page?.flags, [FLAG]);
+});
+
+test("a saved page is opened, from beside the report", () => {
+  assert.equal(openPath("reports/2027-01-02.md", true), "reports/2027-01-02.html");
+  assert.equal(openPath("reports/2027-01-02-2.md", true), "reports/2027-01-02-2.html");
+});
+
+test("with no page, the report is opened", () => {
+  assert.equal(openPath("reports/2027-01-02.md", false), "reports/2027-01-02.md");
 });
 
 test("notification text is passed as arguments, unchanged", () => {
